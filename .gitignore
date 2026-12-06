@@ -1,0 +1,26 @@
+# 依赖
+node_modules/
+
+# 打包产物
+dist/
+out/
+release/
+*.exe
+*.msi
+*.zip
+*.7z
+*.blockmap
+builder-debug.yml
+builder-effective-config.yml
+
+# 运行数据（含个人学习进度，不入库）
+数据/
+_cache/
+*.log
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

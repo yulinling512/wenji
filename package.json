@@ -1,0 +1,10 @@
+{
+  "name": "wenji",
+  "version": "0.4.0",
+  "productName": "文迹",
+  "description": "文迹 · 古诗文五关：诵读、背诵、字句、理解、真题",
+  "main": "main.js",
+  "author": "文迹",
+  "license": "MIT",
+  "private": true
+}

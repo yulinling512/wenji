@@ -1,0 +1,3181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文迹 · 古诗文五关</title>
+<style>
+:root{
+  --paper:#F6F0E2; --paper2:#EFE5D0; --card:#FBF6EA; --card2:#F4EBD9;
+  --ink:#211E18; --ink2:#5B5446; --ink3:#8C8474;
+  --line:#D8CBB2; --line2:#C9B99B;
+  --seal:#9E3B2B; --seal2:#C05B45; --jade:#3E6B5A; --gold:#A7803B;
+  --serif:"Songti SC","STSong","SimSun","Source Han Serif SC",serif;
+  --sans:"Microsoft YaHei UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --fs:1;
+}
+body.dark{
+  --paper:#171614; --paper2:#1E1C19; --card:#242220; --card2:#2B2825;
+  --ink:#EDE5D3; --ink2:#B8AF9C; --ink3:#877F6F;
+  --line:#3C372F; --line2:#4A443A;
+  --seal:#D46A55; --seal2:#E08A73; --jade:#7FAE9B; --gold:#C9A45E;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--sans); color:var(--ink);
+  background:
+    radial-gradient(1200px 600px at 12% -10%, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(900px 500px at 100% 110%, rgba(120,90,50,.10), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(120,90,40,.018) 0 1px, transparent 1px 3px),
+    var(--paper);
+  -webkit-font-smoothing:antialiased;
+}
+body.dark{background:
+    radial-gradient(1200px 600px at 12% -10%, rgba(255,255,255,.035), transparent 60%),
+    radial-gradient(900px 500px at 100% 110%, rgba(200,150,80,.06), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px),
+    var(--paper);}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+::selection{background:rgba(158,59,43,.18)}
+
+#app{display:grid;grid-template-columns:86px minmax(0,1fr);height:100vh;overflow:hidden}
+
+/* ============ 左栏 ============ */
+#rail{border-right:1px solid var(--line); display:flex; flex-direction:column; align-items:center; padding:22px 0 16px; background:linear-gradient(180deg, rgba(255,255,255,.28), transparent 40%); position:relative; z-index:5}
+.brand{display:flex; flex-direction:column; align-items:center; gap:2px; margin-bottom:26px}
+.brand .zi{font-family:var(--serif); font-size:27px; line-height:1.08; letter-spacing:.04em; font-weight:600; color:var(--ink)}
+.brand .seal{margin-top:7px; width:30px; height:30px; border:1.5px solid var(--seal); color:var(--seal); display:grid; place-items:center; font-family:var(--serif); font-size:11px; line-height:1.05; text-align:center; letter-spacing:.06em; border-radius:2px; transform:rotate(-1.5deg)}
+.railnav{display:flex; flex-direction:column; gap:7px; width:100%; align-items:center}
+.railnav a{width:58px; padding:8px 0 6px; display:flex; flex-direction:column; align-items:center; gap:3px; color:var(--ink2); border:1px solid transparent; border-radius:3px; transition:.18s}
+.railnav a .ic{font-family:var(--serif); font-size:17px; width:26px; height:26px; display:grid; place-items:center; border:1px solid var(--line); border-radius:50%; transition:.18s}
+.railnav a .lb{font-size:10.5px; letter-spacing:.14em; color:var(--ink3)}
+.railnav a:hover{color:var(--ink); border-color:var(--line); background:rgba(255,255,255,.25)}
+.railnav a.on{color:var(--seal); border-color:var(--line2); background:var(--card)}
+.railnav a.on .ic{border-color:var(--seal); background:rgba(158,59,43,.07)}
+.railnav a.on .lb{color:var(--seal)}
+.rail-foot{margin-top:auto; font-size:10px; color:var(--ink3); letter-spacing:.1em; writing-mode:vertical-rl; line-height:1.9; opacity:.75}
+
+/* ============ 右栏 ============ */
+#main{display:flex; flex-direction:column; min-width:0; min-height:0}
+#topbar{height:60px; display:flex; align-items:center; gap:16px; padding:0 156px 0 34px; border-bottom:1px solid var(--line); background:rgba(246,240,226,.6); backdrop-filter:blur(6px); position:relative; z-index:4}
+body.dark #topbar{background:rgba(23,22,20,.65)}
+#crumb{font-size:12.5px; color:var(--ink3); letter-spacing:.08em; display:flex; align-items:center; gap:8px; min-width:0; white-space:nowrap; overflow:hidden}
+#crumb b{font-weight:500; color:var(--ink2)}
+#crumb .sep{color:var(--line2)}
+.top-right{margin-left:auto; display:flex; align-items:center; gap:12px}
+.bookchip{display:flex; align-items:center; gap:7px; padding:5px 11px; border:1px solid var(--line); border-radius:3px; font-size:11.5px; color:var(--ink2); background:var(--card)}
+.bookchip i{width:6px; height:6px; border-radius:50%; background:var(--seal); display:block}
+.mini-stat{font-size:11px; color:var(--ink3); letter-spacing:.05em}
+.mini-stat b{color:var(--seal); font-weight:600}
+
+#view{flex:1; overflow:auto; padding:34px 40px 80px; min-height:0; scroll-behavior:smooth}
+.wrap{max-width:1080px; margin:0 auto}
+@keyframes rise{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+.rise{animation:rise .42s cubic-bezier(.2,.7,.2,1) both}
+
+/* ============ 通用 ============ */
+.eyebrow{font-size:11px; letter-spacing:.28em; color:var(--ink3); text-transform:uppercase; display:flex; align-items:center; gap:9px}
+.eyebrow:before{content:""; width:18px; height:1px; background:var(--seal); opacity:.7}
+h1.page-title{font-family:var(--serif); font-size:30px; font-weight:600; letter-spacing:.04em; margin:10px 0 6px}
+.sub{color:var(--ink2); font-size:13px; line-height:1.85; letter-spacing:.02em}
+.card{background:var(--card); border:1px solid var(--line); border-radius:4px; box-shadow:0 1px 0 rgba(255,255,255,.45) inset, 0 14px 34px -26px rgba(40,25,10,.55)}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; height:38px; padding:0 18px; border:1px solid var(--line2); border-radius:3px; background:transparent; color:var(--ink); font-size:13px; letter-spacing:.06em; cursor:pointer; transition:.18s}
+.btn:hover{border-color:var(--ink2); background:rgba(255,255,255,.3)}
+.btn.primary{background:var(--seal); border-color:var(--seal); color:#FFF6E8}
+.btn.primary:hover{background:var(--seal2); border-color:var(--seal2)}
+.btn.small{height:30px; padding:0 11px; font-size:11.5px; letter-spacing:.04em}
+.btn:disabled{opacity:.4; cursor:not-allowed}
+.tag{display:inline-flex; align-items:center; gap:4px; height:21px; padding:0 7px; border:1px solid var(--line2); border-radius:2px; font-size:10.5px; color:var(--ink2); letter-spacing:.04em; background:var(--card2)}
+.tag.seal{color:var(--seal); border-color:rgba(158,59,43,.45); background:rgba(158,59,43,.06)}
+.tag.jade{color:var(--jade); border-color:rgba(62,107,90,.35); background:rgba(62,107,90,.06)}
+.tag.gold{color:var(--gold); border-color:rgba(167,128,59,.4); background:rgba(167,128,59,.07)}
+.rule{height:1px; background:var(--line); border:0; margin:22px 0}
+.hair{height:1px; background:linear-gradient(90deg,var(--line2),transparent);}
+
+/* 五关 dots */
+.dots{display:flex; gap:5px; align-items:center}
+.dot{width:7px; height:7px; border:1px solid var(--line2); border-radius:50%; background:transparent}
+.dot.on{background:var(--jade); border-color:var(--jade)}
+.dot.half{background:rgba(62,107,90,.28); border-color:var(--jade)}
+
+/* ============ 首页 ============ */
+.home-grid{display:grid; grid-template-columns:1.55fr .9fr; gap:22px; align-items:start}
+.hero{position:relative; overflow:hidden; padding:30px 32px 28px; min-height:230px; background:
+  linear-gradient(120deg, rgba(158,59,43,.055), transparent 55%), var(--card)}
+.hero:after{content:""; position:absolute; right:-40px; top:-40px; width:170px; height:170px; border:1px solid rgba(158,59,43,.14); border-radius:50%}
+.hero h2{font-family:var(--serif); font-size:26px; letter-spacing:.06em; margin:12px 0 3px}
+.hero .grade{font-size:12px; color:var(--ink3); letter-spacing:.12em}
+.hero-stats{display:flex; gap:26px; margin-top:22px}
+.stat{border-left:1px solid var(--line); padding-left:13px}
+.stat b{display:block; font-family:var(--serif); font-size:24px; font-weight:600; color:var(--seal); line-height:1.2}
+.stat span{font-size:11px; color:var(--ink3); letter-spacing:.06em}
+.progress-line{height:4px; background:var(--line); margin-top:20px; position:relative; border-radius:2px}
+.progress-line i{position:absolute; left:0; top:0; bottom:0; background:linear-gradient(90deg,var(--seal),var(--gold)); border-radius:2px; transition:width .5s}
+.hero-actions{display:flex; gap:10px; margin-top:22px}
+.cover-mini{width:76px; height:104px; border:1px solid var(--line2); background:linear-gradient(160deg,var(--paper2),var(--card)); display:flex; align-items:center; justify-content:center; position:relative; box-shadow:3px 3px 0 rgba(120,90,50,.10)}
+.cover-mini .vt{writing-mode:vertical-rl; font-family:var(--serif); font-size:15px; letter-spacing:.18em; text-align:center; line-height:1.6}
+.cover-mini .vs{position:absolute; right:5px; bottom:6px; width:19px; height:19px; border:1px solid var(--seal); color:var(--seal); font-size:8px; display:grid; place-items:center; font-family:var(--serif)}
+.hero-top{display:flex; gap:20px; align-items:flex-start}
+.hero-top .grow{flex:1; min-width:0}
+
+.side-card{padding:21px 22px}
+.side-card h3{font-family:var(--serif); font-size:17px; font-weight:600; letter-spacing:.05em; margin-bottom:14px}
+.task{display:flex; gap:12px; padding:12px 0; border-top:1px dashed var(--line); align-items:flex-start}
+.task:first-of-type{border-top:0}
+.task .no{font-family:var(--serif); font-size:12px; color:var(--seal); border:1px solid var(--line2); width:24px; height:24px; display:grid; place-items:center; flex:0 0 auto}
+.task .tt{font-size:13px; line-height:1.6; color:var(--ink)}
+.task .dd{font-size:11px; color:var(--ink3); margin-top:3px}
+.task a{margin-left:auto; font-size:11px; color:var(--seal); white-space:nowrap; padding-top:2px}
+
+.gate-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px}
+.gate{padding:16px 15px 14px; text-align:left; border:1px solid var(--line); background:var(--card); border-radius:3px; cursor:pointer; transition:.2s; position:relative}
+.gate:hover{transform:translateY(-2px); border-color:var(--line2); box-shadow:0 18px 30px -24px rgba(40,25,10,.5)}
+.gate .gn{font-family:var(--serif); font-size:12px; color:var(--seal); border:1px solid rgba(158,59,43,.4); width:22px; height:22px; display:grid; place-items:center; margin-bottom:9px}
+.gate h4{font-family:var(--serif); font-size:17px; letter-spacing:.08em; margin-bottom:4px}
+.gate p{font-size:11px; color:var(--ink3); line-height:1.6}
+.gate .gs{margin-top:9px; font-size:10.5px; color:var(--jade); letter-spacing:.05em}
+
+/* ============ 书库 ============ */
+.book-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:24px}
+.book-card{padding:22px 22px 20px; display:flex; gap:18px; cursor:pointer; transition:.22s; position:relative; overflow:hidden}
+.book-card:hover{transform:translateY(-2px); border-color:var(--line2)}
+.book-card.disabled{cursor:default; opacity:.72}
+.book-card.disabled:hover{transform:none}
+.book-cover{width:62px; height:88px; flex:0 0 auto; border:1px solid var(--line2); background:linear-gradient(155deg,var(--paper2),var(--card)); display:grid; place-items:center; position:relative; box-shadow:2px 2px 0 rgba(120,90,50,.12)}
+.book-cover span{writing-mode:vertical-rl; font-family:var(--serif); font-size:13px; letter-spacing:.14em; line-height:1.5; text-align:center}
+.book-cover i{position:absolute; right:4px; bottom:5px; width:16px; height:16px; border:1px solid var(--seal); color:var(--seal); font-size:7px; display:grid; place-items:center; font-style:normal}
+.book-meta h3{font-family:var(--serif); font-size:20px; letter-spacing:.06em; margin-bottom:2px}
+.book-meta .bg{font-size:11px; color:var(--ink3); letter-spacing:.1em}
+.book-meta p{font-size:11px; color:var(--ink2); line-height:1.7; margin-top:9px}
+.book-meta .cnt{margin-top:10px; display:flex; gap:6px; flex-wrap:wrap}
+.badge-soon{position:absolute; right:16px; top:16px; font-size:10px; color:var(--ink3); letter-spacing:.12em; border:1px solid var(--line); padding:3px 7px}
+
+/* ============ 分册目录 ============ */
+.unit-block{margin-top:30px}
+.unit-head{display:flex; align-items:baseline; gap:12px; padding-bottom:9px; border-bottom:1px solid var(--line2)}
+.unit-head h3{font-family:var(--serif); font-size:19px; letter-spacing:.08em; font-weight:600}
+.unit-head span{font-size:11px; color:var(--ink3); letter-spacing:.12em}
+.unit-head em{margin-left:auto; font-size:11px; color:var(--ink3); font-style:normal}
+.poem-row{display:flex; align-items:center; gap:16px; padding:15px 12px; border-bottom:1px dashed var(--line); transition:.16s; cursor:pointer}
+.poem-row:hover{background:rgba(255,255,255,.34); padding-left:18px}
+body.dark .poem-row:hover{background:rgba(255,255,255,.03)}
+.poem-row.dim{cursor:default; opacity:.82}
+.poem-row.dim .poem-title{color:var(--ink2)}
+.poem-row.dim:hover{background:transparent; padding-left:12px}
+.poem-no{font-family:var(--serif); font-size:12px; color:var(--ink3); width:26px; flex:0 0 auto; letter-spacing:.04em}
+.poem-main{min-width:0; flex:1}
+.poem-title{font-family:var(--serif); font-size:18px; letter-spacing:.05em}
+.poem-title small{font-family:var(--sans); font-size:10.5px; color:var(--ink3); margin-left:8px; letter-spacing:.03em}
+.poem-author{font-size:11px; color:var(--ink3); margin-top:3px; letter-spacing:.05em}
+.poem-side{display:flex; align-items:center; gap:14px; flex:0 0 auto}
+.poem-state{font-size:10.5px; color:var(--ink3); letter-spacing:.05em; width:52px; text-align:right}
+.poem-state.ready{color:var(--jade)}
+.arrow{color:var(--ink3); font-size:13px}
+
+/* ============ 单篇 ============ */
+.poem-head{padding:30px 32px 26px; position:relative; overflow:hidden}
+.poem-head:before{content:""; position:absolute; left:32px; top:30px; bottom:30px; width:3px; background:linear-gradient(180deg,var(--seal),transparent); opacity:.55}
+.poem-head .inner{padding-left:22px}
+.poem-head h1{font-family:var(--serif); font-size:34px; letter-spacing:.06em; font-weight:600; line-height:1.3}
+.poem-head .by{font-size:12.5px; color:var(--ink2); letter-spacing:.1em; margin-top:8px}
+.poem-head .intro{font-size:13px; color:var(--ink2); line-height:1.9; margin-top:14px; max-width:760px}
+.poem-head .tags{margin-top:14px; display:flex; gap:7px; flex-wrap:wrap}
+.gates-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:20px}
+.gcard{padding:20px 18px 18px; position:relative; overflow:hidden}
+.gcard .num{font-family:var(--serif); font-size:11px; color:var(--seal); letter-spacing:.1em}
+.gcard h3{font-family:var(--serif); font-size:19px; letter-spacing:.08em; margin:5px 0 5px}
+.gcard p{font-size:11px; color:var(--ink3); line-height:1.65; min-height:34px}
+.gcard .status{margin-top:12px; font-size:11px; color:var(--jade); display:flex; align-items:center; gap:6px}
+.gcard .status.none{color:var(--ink3)}
+.gcard .act{margin-top:12px}
+.facts{display:grid; grid-template-columns:1.2fr .8fr; gap:18px; margin-top:20px}
+.fact-card{padding:20px 22px}
+.fact-card h4{font-family:var(--serif); font-size:15px; letter-spacing:.1em; margin-bottom:10px; color:var(--ink2)}
+.quote-line{font-family:var(--serif); font-size:15px; line-height:2; letter-spacing:.04em}
+.quote-line + .quote-line{margin-top:4px}
+
+/* ============ 诵读 ============ */
+.read-toolbar{display:flex; align-items:center; gap:10px; margin:18px 0 20px; flex-wrap:wrap}
+.read-toolbar .spacer{flex:1}
+.switch{display:inline-flex; align-items:center; gap:7px; font-size:11.5px; color:var(--ink2); cursor:pointer; user-select:none}
+.switch i{width:32px; height:17px; border:1px solid var(--line2); border-radius:9px; position:relative; display:block; transition:.2s}
+.switch i:after{content:""; position:absolute; width:11px; height:11px; left:3px; top:2px; border-radius:50%; background:var(--ink3); transition:.2s}
+.switch.on i{border-color:var(--jade); background:rgba(62,107,90,.12)}
+.switch.on i:after{left:17px; background:var(--jade)}
+.poem-body{padding:26px 30px 30px}
+.unit-block-read{padding:18px 0 16px; border-top:1px dashed var(--line); display:grid; grid-template-columns:38px 1fr; gap:6px}
+.unit-block-read:first-child{border-top:0; padding-top:4px}
+.unit-no{font-family:var(--serif); font-size:11px; color:var(--ink3); padding-top:9px; letter-spacing:.05em}
+.unit-text{font-family:var(--serif); font-size:calc(20px * var(--fs)); line-height:2.1; letter-spacing:.055em; color:var(--ink)}
+.word{border-bottom:1px dotted rgba(158,59,43,.55); cursor:pointer; transition:background .15s; padding-bottom:1px}
+.word:hover{background:rgba(158,59,43,.10)}
+.unit-tr{margin-top:8px; font-size:12.5px; line-height:1.95; color:var(--ink2); border-left:2px solid var(--line2); padding-left:11px; max-width:820px}
+.unit-tr.hide{display:none}
+.pat-line{margin-top:6px; font-size:11px; color:var(--gold); letter-spacing:.02em}
+.pat-line:before{content:"句式 · "; color:var(--ink3); letter-spacing:.12em}
+
+.word-tip{position:fixed; z-index:60; max-width:300px; min-width:120px; padding:11px 15px 12px; background:#FCF5E2; border:1px solid rgba(158,59,43,.34); border-radius:3px; box-shadow:0 14px 34px -14px rgba(50,32,16,.42), 0 2px 0 rgba(158,59,43,.06) inset; opacity:0; pointer-events:none; transition:opacity .14s ease, transform .14s ease; transform:translateY(4px)}
+.word-tip.on{opacity:1; transform:none}
+.word-tip.below{transform:translateY(-4px)}
+.word-tip.below.on{transform:none}
+.word-tip .wt-arrow{position:absolute; left:var(--ax,50%); bottom:-6px; width:10px; height:10px; margin-left:-5px; background:#FCF5E2; border-right:1px solid rgba(158,59,43,.34); border-bottom:1px solid rgba(158,59,43,.34); transform:rotate(45deg)}
+.word-tip.below .wt-arrow{bottom:auto; top:-6px; border:0; border-left:1px solid rgba(158,59,43,.34); border-top:1px solid rgba(158,59,43,.34)}
+.word-tip .wt-k{font-size:9.5px; letter-spacing:.18em; color:var(--seal)}
+.word-tip .wt-t{font-family:var(--read-serif); font-size:21px; letter-spacing:.06em; color:var(--ink); line-height:1.5; margin:2px 0 3px}
+.word-tip .wt-g{font-size:12.8px; line-height:1.9; color:var(--ink2)}
+
+/* ============ 背诵 ============ */
+.mode-tabs{display:flex; gap:8px; margin:18px 0 22px}
+.mode-tabs button{flex:1; padding:12px 12px 11px; border:1px solid var(--line); background:var(--card); border-radius:3px; cursor:pointer; text-align:left; transition:.18s}
+.mode-tabs button b{display:block; font-family:var(--serif); font-size:16px; letter-spacing:.08em; font-weight:600}
+.mode-tabs button span{font-size:10.5px; color:var(--ink3); letter-spacing:.03em}
+.mode-tabs button.on{border-color:var(--seal); background:rgba(158,59,43,.05)}
+.mode-tabs button.on b{color:var(--seal)}
+.recite-head{display:flex; align-items:center; gap:14px; margin-bottom:14px}
+.recite-head .idx{font-family:var(--serif); font-size:12px; color:var(--seal); letter-spacing:.1em}
+.recite-head .bar{flex:1; height:3px; background:var(--line); position:relative; border-radius:2px}
+.recite-head .bar i{position:absolute; left:0; top:0; bottom:0; background:var(--seal); border-radius:2px; transition:width .3s}
+.recite-head .sc{font-size:11px; color:var(--ink3)}
+.prompt-box{padding:26px 28px; background:var(--card); border:1px solid var(--line); border-left:3px solid var(--seal); border-radius:3px}
+.prompt-box .lab{font-size:10px; letter-spacing:.2em; color:var(--ink3); margin-bottom:9px}
+.prompt-box .pt{font-family:var(--serif); font-size:calc(23px * var(--fs)); line-height:1.95; letter-spacing:.06em}
+.prompt-box .ptr{font-size:12px; color:var(--ink2); margin-top:8px; line-height:1.8}
+.answer-zone{margin-top:16px}
+.answer-zone textarea,.answer-zone input[type=text]{width:100%; border:1px solid var(--line2); background:var(--card); border-radius:3px; padding:13px 15px; font-family:var(--serif); font-size:calc(18px * var(--fs)); letter-spacing:.05em; color:var(--ink); outline:none; resize:vertical; line-height:1.9}
+.answer-zone textarea:focus,.answer-zone input:focus{border-color:var(--seal)}
+.answer-tip{font-size:10.5px; color:var(--ink3); margin-top:7px; letter-spacing:.03em}
+.judge{margin-top:16px; padding:18px 20px; border-radius:3px; border:1px solid var(--line); background:var(--card2)}
+.judge.ok{border-color:rgba(62,107,90,.4); background:rgba(62,107,90,.06)}
+.judge.bad{border-color:rgba(158,59,43,.4); background:rgba(158,59,43,.055)}
+.judge .jt{font-size:12.5px; letter-spacing:.06em; color:var(--jade); margin-bottom:9px}
+.judge.bad .jt{color:var(--seal)}
+.char-diff{font-family:var(--serif); font-size:calc(19px * var(--fs)); line-height:2; letter-spacing:.06em}
+.char-diff .ok{color:var(--jade)}
+.char-diff .bad{color:var(--seal); border-bottom:1px solid var(--seal); background:rgba(158,59,43,.07)}
+.char-diff .extra{color:var(--gold); text-decoration:line-through; opacity:.7}
+.judge .exp{font-size:12px; color:var(--ink2); line-height:1.8; margin-top:8px}
+.judge .exp b{color:var(--seal); font-weight:500}
+.blank-input{display:inline-block; border:0; border-bottom:1px solid var(--seal); background:rgba(158,59,43,.04); font-family:var(--serif); font-size:calc(19px * var(--fs)); text-align:center; color:var(--ink); outline:none; margin:0 3px; padding:0 2px 1px; vertical-align:baseline}
+.blank-input.ok{border-color:var(--jade); background:rgba(62,107,90,.08)}
+.blank-input.bad{border-color:var(--seal); background:rgba(158,59,43,.12); text-decoration:line-through}
+.fill-line{font-family:var(--serif); font-size:calc(21px * var(--fs)); line-height:2.4; letter-spacing:.04em}
+.fill-hint{font-size:10.5px; color:var(--ink3); margin-top:10px}
+.fill-hint b{color:var(--seal); font-weight:500}
+.result-card{padding:34px 34px 30px; text-align:center}
+.result-card .big{font-family:var(--serif); font-size:54px; color:var(--seal); line-height:1.1}
+.result-card .big small{font-size:15px; color:var(--ink3); margin-left:4px}
+.result-card h3{font-family:var(--serif); font-size:21px; letter-spacing:.1em; margin:10px 0 6px}
+.result-card p{font-size:12.5px; color:var(--ink2); line-height:1.8}
+.result-card .acts{display:flex; gap:10px; justify-content:center; margin-top:20px}
+.wrongchars{margin-top:16px; display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
+.wrongchars span{border:1px solid var(--line2); padding:3px 9px; font-family:var(--serif); font-size:15px; color:var(--seal)}
+
+/* ============ 理解 / 鉴赏题 ============ */
+.quiz-wrap{max-width:760px; margin:0 auto}
+.quiz-type{font-size:10px; letter-spacing:.2em; color:var(--seal); border:1px solid rgba(158,59,43,.4); padding:3px 8px; display:inline-block}
+.quiz-q{font-family:var(--serif); font-size:21px; line-height:1.85; letter-spacing:.03em; margin:16px 0 18px}
+.opts{display:flex; flex-direction:column; gap:10px}
+.opt{display:flex; gap:12px; align-items:flex-start; padding:13px 16px; border:1px solid var(--line); border-radius:3px; background:var(--card); cursor:pointer; transition:.16s; font-size:13px; line-height:1.75; text-align:left}
+.opt:hover{border-color:var(--line2); background:var(--card2)}
+.opt .k{font-family:var(--serif); font-size:12px; width:20px; height:20px; border:1px solid var(--line2); display:grid; place-items:center; flex:0 0 auto; margin-top:1px}
+.opt.sel{border-color:var(--ink2); background:var(--card2)}
+.opt.sel .k{background:var(--ink2); color:var(--card); border-color:var(--ink2)}
+.opt.right{border-color:var(--jade); background:rgba(62,107,90,.07)}
+.opt.right .k{background:var(--jade); color:#F2FFF8; border-color:var(--jade)}
+.opt.wrong{border-color:var(--seal); background:rgba(158,59,43,.06)}
+.opt.wrong .k{background:var(--seal); color:#FFF4E6; border-color:var(--seal)}
+.exp-box{margin-top:18px; padding:17px 19px; border-left:3px solid var(--jade); background:var(--card2); border-radius:2px}
+.exp-box.bad{border-left-color:var(--seal)}
+.exp-box .et{font-size:11px; letter-spacing:.14em; color:var(--jade); margin-bottom:7px}
+.exp-box.bad .et{color:var(--seal)}
+.exp-box p{font-size:12.5px; line-height:1.9; color:var(--ink2)}
+.points{margin-top:9px; display:flex; flex-direction:column; gap:4px}
+.points span{font-size:11.5px; color:var(--ink2)}
+.points span:before{content:"◆ "; color:var(--seal); font-size:9px}
+.quiz-foot{display:flex; align-items:center; gap:12px; margin-top:20px}
+.quiz-foot .sp{flex:1}
+
+/* ============ 鉴赏 ============ */
+.theme-grid{display:grid; grid-template-columns:1.35fr .9fr; gap:18px; margin-top:20px}
+.summary-card{padding:26px 28px}
+.summary-card .sc-t{font-size:10px; letter-spacing:.22em; color:var(--ink3); margin-bottom:10px}
+.summary-card .sc-x{font-family:var(--serif); font-size:16px; line-height:2.05; letter-spacing:.03em}
+.struct{margin-top:8px}
+.struct-item{display:flex; gap:14px; padding:11px 0; border-top:1px dashed var(--line)}
+.struct-item:first-child{border-top:0}
+.struct-item .sn{font-family:var(--serif); font-size:12px; color:var(--seal); flex:0 0 22px}
+.struct-item .sk{font-size:12.5px; color:var(--ink); flex:0 0 78px; letter-spacing:.05em}
+.struct-item .sv{font-size:11.5px; color:var(--ink2); line-height:1.7}
+.device{padding:15px 16px; border:1px solid var(--line); background:var(--card); border-radius:3px; margin-bottom:9px}
+.device b{font-family:var(--serif); font-size:14px; color:var(--seal); letter-spacing:.08em; font-weight:500}
+.device p{font-size:11.5px; color:var(--ink2); line-height:1.8; margin-top:5px}
+.motif-link{display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border:1px solid var(--line2); border-radius:20px; font-size:11.5px; color:var(--ink2); margin:5px 6px 0 0}
+.motif-link:hover{border-color:var(--seal); color:var(--seal)}
+
+/* ============ 母题 ============ */
+.motif-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:22px}
+.motif-card{padding:24px 24px 22px; cursor:pointer; transition:.22s; position:relative; overflow:hidden}
+.motif-card:hover{transform:translateY(-3px); border-color:var(--line2)}
+.motif-card .mfrom{font-size:10.5px; color:var(--ink3); letter-spacing:.08em}
+.motif-card h3{font-family:var(--serif); font-size:24px; letter-spacing:.1em; margin:6px 0 10px}
+.motif-card p{font-size:12px; color:var(--ink2); line-height:1.85}
+.motif-card .ln{margin-top:14px; font-size:10.5px; color:var(--seal); letter-spacing:.06em}
+.motif-detail{padding:30px 32px}
+.motif-detail h1{font-family:var(--serif); font-size:32px; letter-spacing:.1em; margin:8px 0 4px}
+.motif-detail .org{font-size:10px; color:var(--ink3); letter-spacing:.14em}
+.motif-detail .para{font-size:13.5px; line-height:2.05; color:var(--ink2); margin-top:16px; font-family:var(--serif); letter-spacing:.02em}
+.motif-poem{margin-top:18px; padding:16px 18px; border:1px solid var(--line); background:var(--card2); border-radius:3px}
+.motif-poem .mp-t{font-family:var(--serif); font-size:15px; letter-spacing:.05em}
+.motif-poem .mp-h{font-size:11.5px; color:var(--ink2); line-height:1.8; margin-top:6px}
+.motif-poem a{font-size:11px; color:var(--seal); margin-top:8px; display:inline-block}
+
+/* ============ 错题 ============ */
+.wrong-item{display:flex; align-items:center; gap:15px; padding:14px 4px; border-bottom:1px dashed var(--line)}
+.wrong-item .wt{font-size:10px; letter-spacing:.1em; color:var(--seal); border:1px solid rgba(158,59,43,.35); padding:2px 6px; flex:0 0 auto}
+.wrong-item .wm{flex:1; min-width:0}
+.wrong-item .wl{font-size:12.5px; color:var(--ink); line-height:1.6}
+.wrong-item .wd{font-size:10.5px; color:var(--ink3); margin-top:3px}
+.wrong-item .wa{font-size:21px; font-family:var(--serif); color:var(--seal); flex:0 0 auto; width:34px; text-align:center}
+.wrong-item .wr{font-size:11px; color:var(--ink3); flex:0 0 56px; text-align:right}
+.empty{padding:60px 20px; text-align:center; color:var(--ink3); font-size:12.5px; line-height:1.9}
+.empty .big{font-family:var(--serif); font-size:42px; color:var(--line2); margin-bottom:8px}
+
+/* ============ 设置 ============ */
+.set-block{padding:22px 24px; margin-top:16px}
+.set-block h3{font-family:var(--serif); font-size:17px; letter-spacing:.08em; margin-bottom:14px}
+.set-row{display:flex; align-items:center; gap:14px; padding:11px 0; border-top:1px dashed var(--line)}
+.set-row:first-of-type{border-top:0}
+.set-row .lb{font-size:12.5px; color:var(--ink); flex:0 0 130px}
+.set-row .ds{font-size:10.5px; color:var(--ink3); line-height:1.6}
+.seg{display:flex; border:1px solid var(--line); border-radius:3px; overflow:hidden}
+.seg button{border:0; background:transparent; padding:7px 14px; font-size:11.5px; cursor:pointer; color:var(--ink2); border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--seal); color:#FFF6E8}
+.set-note{font-size:10.5px; color:var(--ink3); line-height:1.8; margin-top:14px}
+
+/* ============ 新：顶栏设置 / 逐句诵读 / 新背诵 / 理解 / 真题 ============ */
+.gear{width:26px; height:26px; border:1px solid var(--line); border-radius:50%; display:grid; place-items:center; font-family:var(--serif); font-size:11px; color:var(--ink3); background:var(--card)}
+.gear:hover{color:var(--seal); border-color:var(--seal)}
+
+.reader-head{display:flex; align-items:center; gap:14px; margin:16px 0 12px}
+.reader-head .idx{font-family:var(--serif); font-size:12px; color:var(--seal); letter-spacing:.1em}
+.reader-head .reader-bar{flex:1; height:4px; background:var(--line); border-radius:2px; position:relative; overflow:hidden}
+.reader-head .reader-bar i{position:absolute; left:0; top:0; bottom:0; background:linear-gradient(90deg,var(--seal),var(--gold)); border-radius:2px; transition:width .3s}
+.reader-head .sc{font-size:11px; color:var(--ink3); letter-spacing:.06em}
+.reader-card{padding:38px 42px 34px; border-left:3px solid var(--seal); background:linear-gradient(120deg,rgba(158,59,43,.035),transparent 45%),var(--card); position:relative}
+.reader-layout{display:grid;grid-template-columns:minmax(0,1fr) 294px;gap:24px;align-items:start}
+.reader-main{min-width:0}
+.reader-layout .context-rail{position:sticky;top:82px}
+@media (max-width:1180px){.reader-layout{grid-template-columns:1fr}.reader-page .context-rail{position:relative;top:0;order:-1}.reader-page .ctx-body{max-height:180px}}
+.reader-meta{display:flex; justify-content:space-between; font-size:10.5px; letter-spacing:.16em; color:var(--ink3); margin-bottom:20px}
+.reader-text{font-family:var(--serif); font-size:calc(30px * var(--fs)); line-height:2; letter-spacing:.09em; position:relative; padding-right:58px; min-height:70px}
+.reader-text .kw{border-bottom:0; padding:0 2px; margin:0; border-radius:2px; background:rgba(158,59,43,.11); cursor:pointer}
+.reader-text .kw.key{background:rgba(158,59,43,.24); color:var(--seal); font-weight:600}
+.reader-text .kw.jade{background:rgba(62,107,90,.14); color:var(--jade)}
+.reader-text .kw:hover{background:rgba(158,59,43,.2)}
+.speaker{position:absolute; right:0; top:50%; transform:translateY(-50%); width:40px; height:40px; border:1px solid var(--line2); border-radius:50%; background:var(--card2); cursor:pointer; display:grid; place-items:center; transition:.18s}
+.speaker svg{width:19px; height:19px; fill:none; stroke:var(--seal); stroke-width:1.7}
+.speaker:hover{border-color:var(--seal); background:rgba(158,59,43,.08)}
+.speaker.playing{background:rgba(158,59,43,.14); border-color:var(--seal); animation:spkpulse 1.4s infinite}
+@keyframes spkpulse{0%,100%{box-shadow:0 0 0 0 rgba(158,59,43,.18)}50%{box-shadow:0 0 0 7px rgba(158,59,43,0)}}
+.reader-tr{margin-top:18px; padding-left:14px; border-left:2px solid var(--line2); font-size:13.5px; line-height:2; color:var(--ink2); max-width:780px}
+.reader-tr.hide{display:none}
+.reader-pat{margin-top:12px; font-size:11px; color:var(--gold); line-height:1.8; letter-spacing:.02em}
+.reader-pat:before{content:"句式 · "; color:var(--ink3); letter-spacing:.12em}
+.reader-nav{display:flex; align-items:center; gap:18px; margin-top:22px}
+.reader-nav .rdots{display:flex; gap:5px; flex:1; flex-wrap:wrap; justify-content:center}
+.rdot{width:7px; height:7px; padding:0; border:1px solid var(--line2); border-radius:50%; background:transparent; cursor:pointer}
+.rdot.done{background:rgba(62,107,90,.42); border-color:var(--jade)}
+.rdot.on{background:var(--seal); border-color:var(--seal); transform:scale(1.25)}
+.reader-hint{text-align:center; font-size:10.5px; color:var(--ink3); margin-top:18px; letter-spacing:.03em}
+.rd-hint{font-size:10.5px; color:var(--ink3)}
+
+.recite-card{padding:28px 30px}
+.recite-card .rc-label{font-size:10.5px; letter-spacing:.18em; color:var(--ink3); margin-bottom:14px}
+.recite-card .rc-text{font-family:var(--serif); font-size:calc(24px * var(--fs)); line-height:2.05; letter-spacing:.07em; color:var(--ink)}
+.recite-card .rc-tr{margin-top:12px; padding-left:12px; border-left:2px solid var(--line2); font-size:12.5px; line-height:1.95; color:var(--ink2)}
+.recite-card .rc-pat{margin-top:9px; font-size:11px; color:var(--gold)}
+.recite-card .rc-tip{font-size:10.5px; color:var(--ink3); line-height:1.8; margin-top:14px}
+.recite-card .rc-actions{margin-top:20px}
+.block-lines{margin-top:4px}
+.block-line{padding:7px 0 11px; border-bottom:1px dashed var(--line)}
+.block-line:last-child{border-bottom:0; padding-bottom:0}
+.block-line .rc-text{font-size:calc(21px * var(--fs)); line-height:1.95}
+.block-line .rc-tr{margin-top:6px; padding-left:10px; font-size:12px; line-height:1.85}
+.block-hints{display:grid; gap:7px; padding:14px 16px; background:var(--card2); border-radius:3px}
+.block-hints .block-hint{font-size:12px; line-height:1.8; color:var(--ink2); padding-left:10px; border-left:2px solid var(--line2)}
+#blockAns{width:100%; min-height:130px; resize:vertical}
+.para-preview{margin-top:4px; padding:18px 20px; background:var(--card2); border-radius:3px}
+.para-mark{font-size:9.5px; letter-spacing:.2em; color:var(--seal); margin:6px 0 4px}
+.para-line{font-family:var(--serif); font-size:calc(15.5px * var(--fs)); line-height:2.1; letter-spacing:.04em; color:var(--ink)}
+.dict-q{font-family:var(--serif); font-size:calc(19px * var(--fs)); line-height:2; letter-spacing:.02em; padding:18px 20px; background:var(--card2); border-radius:3px; border-left:3px solid var(--gold)}
+.dict-blank{color:var(--seal); letter-spacing:.12em; border-bottom:1px solid var(--seal)}
+.dict-answer{margin-top:14px; padding:14px 16px; background:rgba(62,107,90,.06); border:1px solid rgba(62,107,90,.25); font-family:var(--serif); font-size:14px; line-height:1.9; color:var(--ink2)}
+.dict-answer b{color:var(--jade); font-weight:500; margin-right:6px}
+.word-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.word-card{padding:16px 18px}
+.word-head{display:flex; align-items:baseline; gap:9px; margin-bottom:10px}
+.word-head .word-no{font-size:10px; color:var(--ink3); letter-spacing:.12em}
+.word-head h3{font-family:var(--serif); font-size:24px; letter-spacing:.1em; color:var(--seal)}
+.word-head .word-kind{font-size:9.5px; color:var(--ink3); border:1px solid var(--line); padding:1px 5px; border-radius:2px}
+.word-ans{width:100%; border:1px solid var(--line2); background:var(--card2); padding:9px 11px; font-size:12.5px; line-height:1.8; color:var(--ink); resize:vertical; outline:none}
+.word-ans:focus{border-color:var(--seal)}
+.word-ref{margin-top:10px; padding:9px 11px; background:rgba(62,107,90,.06); border-left:2px solid rgba(62,107,90,.4); font-size:12px; line-height:1.8; color:var(--ink2)}
+.word-ref b{color:var(--jade); font-weight:500; margin-right:8px}
+.word-ref.ghost{color:var(--ink3); border-left-color:var(--line); background:transparent; font-size:10.5px}
+.deck-foot{display:flex; align-items:center; gap:10px; margin-top:20px; flex-wrap:wrap}
+.deck-hint{font-size:10.5px; color:var(--ink3)}
+.trans-card{padding:26px 28px}
+.trans-card .rc-label{font-size:10.5px; letter-spacing:.18em; color:var(--ink3); margin-bottom:12px}
+.trans-src{font-family:var(--serif); font-size:calc(22px * var(--fs)); line-height:2; letter-spacing:.05em; color:var(--ink); padding:14px 16px; background:var(--card2); border-left:3px solid var(--seal); margin-bottom:14px}
+#transAns{width:100%; min-height:90px; border:1px solid var(--line2); background:var(--card2); padding:10px 12px; font-family:var(--sans); font-size:12.5px; line-height:1.9; color:var(--ink); resize:vertical; outline:none}
+#transAns:focus{border-color:var(--seal)}
+.trans-ref{margin-top:14px; padding:12px 14px; background:rgba(62,107,90,.06); border-left:2px solid rgba(62,107,90,.4); font-size:12.5px; line-height:1.9; color:var(--ink2)}
+.trans-ref b{display:block; color:var(--jade); font-weight:500; font-size:10px; letter-spacing:.18em; margin-bottom:5px}
+
+.story-block{margin-top:30px}
+.story-head span{font-size:10px; letter-spacing:.22em; color:var(--seal)}
+.story-head h2{font-family:var(--serif); font-size:24px; letter-spacing:.06em; margin:7px 0 5px}
+.story-head p{font-size:11.5px; color:var(--ink3); line-height:1.8}
+.story-card{margin-top:14px; padding:30px 36px; background:linear-gradient(130deg,rgba(167,128,59,.06),transparent 50%),var(--card)}
+.story-card p{font-family:var(--serif); font-size:calc(15.5px * var(--fs)); line-height:2.15; letter-spacing:.02em; text-indent:2em; color:var(--ink); margin-bottom:14px}
+.story-card p:last-child{margin-bottom:0}
+.under-page{padding:30px 34px; min-height:430px; display:flex; flex-direction:column; justify-content:flex-start}
+.page-kicker{font-size:10px; letter-spacing:.22em; color:var(--seal); margin-bottom:12px}
+.under-summary{font-family:var(--serif); font-size:calc(20px * var(--fs)); line-height:2.05; letter-spacing:.03em; color:var(--ink)}
+.under-intro{margin-top:16px; font-size:12px; line-height:1.95; color:var(--ink3); border-top:1px dashed var(--line); padding-top:14px}
+.under-tags{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px}
+.under-tags span{font-family:var(--serif); font-size:12px; color:var(--ink3); background:var(--card2); padding:6px 10px; border-left:2px solid var(--line2)}
+.story-page{display:grid; grid-template-columns:1.25fr .85fr; min-height:470px; padding:0; overflow:hidden}
+.story-copy{padding:30px 34px; display:flex; flex-direction:column}
+.story-text{font-family:var(--serif); font-size:calc(17px * var(--fs)); line-height:2.2; letter-spacing:.02em; text-indent:2em; color:var(--ink); flex:1}
+.story-note{font-size:10.5px; color:var(--ink3); border-top:1px dashed var(--line); padding-top:12px; margin-top:18px}
+.story-art{background:linear-gradient(135deg,rgba(167,128,59,.08),rgba(158,59,43,.03)); border-left:1px solid var(--line); display:grid; place-items:center; padding:18px; min-height:300px}
+.story-art img{max-width:100%; max-height:400px; object-fit:contain; filter:sepia(.12) contrast(.96); border:1px solid rgba(167,128,59,.18)}
+.story-art-placeholder{display:grid; place-items:center; gap:10px; color:var(--ink3)}
+.story-art-placeholder span{font-family:var(--serif); font-size:46px; color:var(--line2)}
+.story-art-placeholder small{font-size:10px; letter-spacing:.12em}
+.turns-page{padding:26px 30px}
+.turn-cards{display:grid; grid-template-columns:1fr 1fr; gap:0 26px}
+.turn-cards .turn-item{border-top:1px dashed var(--line)}
+.device-list{display:grid; gap:12px}
+.device-item{display:grid; grid-template-columns:30px 1fr; gap:12px; padding:13px 15px; border:1px solid var(--line); background:var(--card2); border-radius:3px}
+.device-item .dn{font-family:var(--serif); font-size:11px; color:var(--seal); padding-top:3px}
+.device-item b{font-family:var(--serif); font-size:15px; color:var(--seal); letter-spacing:.06em; font-weight:500}
+.device-item p{font-size:12px; line-height:1.9; color:var(--ink2); margin-top:5px}
+.quote-page{padding:32px 36px}
+.under-bg{font-size:12.5px; line-height:2; color:var(--ink2)}
+.next-page{justify-content:center; align-items:flex-start; padding:56px 60px}
+.next-page h2{font-family:var(--serif); font-size:26px; letter-spacing:.06em; margin:4px 0 10px}
+.next-page p{font-size:12.5px; line-height:1.95; color:var(--ink2); max-width:620px}
+.deck-nav{display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:18px}
+.deck-dots{display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
+.deck-nav .btn[disabled]{opacity:.35; cursor:default}
+.section-title{margin:30px 0 12px; font-family:var(--serif); font-size:20px; letter-spacing:.1em; display:flex; align-items:center; gap:10px}
+.section-title:before{content:""; width:3px; height:18px; background:var(--seal); border-radius:1px}
+.turns{margin-top:4px}
+.turn-item{display:grid; grid-template-columns:38px 1fr; gap:16px; padding:16px 0; border-top:1px dashed var(--line)}
+.turn-item:first-child{border-top:0}
+.turn-no{width:30px; height:30px; border:1px solid var(--line2); border-radius:50%; display:grid; place-items:center; font-family:var(--serif); font-size:11px; color:var(--seal); margin-top:2px}
+.turn-body .turn-at{font-family:var(--serif); font-size:13px; color:var(--ink3); line-height:1.8}
+.turn-body .turn-flow{display:flex; align-items:center; gap:9px; margin:5px 0 4px; font-size:12px; color:var(--ink2)}
+.turn-body .turn-flow i{color:var(--line2); font-style:normal}
+.turn-body .turn-flow b{font-family:var(--serif); font-size:16px; color:var(--seal); font-weight:600}
+.turn-body .turn-why{font-size:12px; line-height:1.9; color:var(--ink2)}
+.understand-actions{display:flex; align-items:center; gap:10px; margin-top:26px}
+.exam-set{padding:26px 30px; margin-top:18px}
+.exam-src{display:flex; align-items:baseline; gap:10px; font-size:11px; color:var(--ink3)}
+.exam-src b{font-weight:500; color:var(--seal); letter-spacing:.02em}
+.exam-note{font-size:11px; color:var(--ink3); line-height:1.8; margin-top:5px}
+.exam-q{display:grid; grid-template-columns:32px 1fr; gap:10px; padding:18px 0; border-top:1px dashed var(--line)}
+.exam-q:first-of-type{border-top:0; padding-top:2px}
+.exam-qno{font-family:var(--serif); font-size:12px; color:var(--ink3); padding-top:3px}
+.exam-stem{font-size:13.5px; line-height:1.95; margin-bottom:12px; color:var(--ink)}
+.exam-foot{margin-top:12px}
+.exam-foot .exp-box{margin-top:0}
+.exam-source-list{display:grid; gap:10px; margin-top:20px}
+.exam-source-item{display:grid; grid-template-columns:64px 1fr auto; gap:10px; align-items:baseline; padding:13px 15px; border:1px solid var(--line); background:var(--card2); border-radius:3px}
+.exam-source-item span{font-size:10px; color:var(--ink3); letter-spacing:.1em}
+.exam-source-item b{font-size:12.5px; color:var(--seal); font-weight:500}
+.exam-source-item small{font-size:10.5px; color:var(--ink3)}
+.exam-poems{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.exam-poems.one{grid-template-columns:1fr}
+.poem-panel{padding:16px 18px; background:var(--card2); border:1px solid var(--line); border-radius:3px}
+.poem-panel span{font-size:9.5px; letter-spacing:.18em; color:var(--ink3)}
+.poem-panel h3{font-family:var(--serif); font-size:18px; letter-spacing:.06em; margin:5px 0 10px; color:var(--ink)}
+.poem-panel h3 small{font-size:10.5px; color:var(--ink3); margin-left:8px; letter-spacing:.04em}
+.poem-lines{font-family:var(--serif); font-size:calc(13.5px * var(--fs)); line-height:2.05; letter-spacing:.03em; color:var(--ink2)}
+.exam-src-big{display:flex; align-items:baseline; gap:12px; padding:16px 18px; background:var(--card2); border-left:3px solid var(--seal)}
+.exam-src-big span{font-size:10px; letter-spacing:.2em; color:var(--ink3)}
+.exam-src-big b{font-family:var(--serif); font-size:16px; color:var(--seal); font-weight:500; line-height:1.8}
+.exam-q-page{padding:28px 34px; min-height:470px}
+.exam-answer{width:100%; min-height:120px; border:1px solid var(--line2); background:var(--card2); padding:11px 13px; font-size:12.5px; line-height:1.9; color:var(--ink); resize:vertical; outline:none; margin-top:6px}
+.exam-answer:focus{border-color:var(--seal)}
+.exam-done-page{padding:52px 56px}
+.toast{position:fixed; left:50%; bottom:30px; transform:translateX(-50%); background:var(--jade); color:#F2FFF8; padding:9px 18px; border-radius:20px; font-size:12px; letter-spacing:.04em; z-index:50; box-shadow:0 12px 28px -16px rgba(0,0,0,.55); transition:opacity .4s, transform .4s}
+.toast.bad{background:var(--seal)}
+.toast.out{opacity:0; transform:translate(-50%,8px)}
+
+/* ============ v0.4 阅读增强 ============ */
+:root{--read-serif:"Source Han Serif SC","Noto Serif SC","Songti SC","STSong","SimSun",serif}
+.hl{background:linear-gradient(transparent 62%,rgba(158,59,43,.17) 62%);color:var(--seal);font-weight:600;padding:0 1px;border-radius:1px}
+.recite-layout{display:grid;grid-template-columns:minmax(0,1fr) 306px;gap:22px;align-items:start}
+.recite-main{min-width:0}
+.context-rail{position:sticky;top:20px;background:linear-gradient(180deg,rgba(251,246,234,.98),rgba(244,235,217,.72));border:1px solid var(--line);border-radius:3px;padding:18px 16px 15px;box-shadow:0 18px 36px -30px rgba(60,40,20,.55)}
+body.dark .context-rail{background:linear-gradient(180deg,rgba(36,34,32,.98),rgba(43,40,37,.78))}
+.context-rail .ctx-head{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+.context-rail .ctx-head b{font-family:var(--read-serif);font-size:15px;letter-spacing:.08em;font-weight:500}
+.context-rail .ctx-head span{font-size:9.5px;letter-spacing:.12em;color:var(--ink3)}
+.context-rail .ctx-body{max-height:min(62vh,620px);overflow:auto;padding-right:3px}
+.ctx-line{font-family:var(--read-serif);font-size:15.5px;line-height:1.95;letter-spacing:.03em;color:var(--ink3);opacity:.28;padding:3px 2px 3px 8px;border-left:2px solid transparent;transition:opacity .22s,color .22s,background .22s;filter:blur(.25px)}
+.ctx-line.past{opacity:.5;filter:none}
+.ctx-line.on{opacity:1;filter:none;color:var(--ink);border-left-color:var(--seal);background:rgba(158,59,43,.06);font-weight:600}
+.ctx-line.on::first-letter{color:var(--seal)}
+.ctx-legend{font-size:10.5px;line-height:1.8;color:var(--ink3);border-top:1px dashed var(--line);padding-top:9px;margin-top:8px}
+.ctx-legend b{color:var(--seal);font-weight:500}
+@media (max-width:1180px){.recite-layout{grid-template-columns:1fr}.context-rail{position:relative;top:0;order:-1}.ctx-body{max-height:180px}}
+.unit-card{padding:30px 34px}
+.unit-card .unit-big{font-family:var(--read-serif);font-size:calc(30px * var(--fs));line-height:2.05;letter-spacing:.06em;color:var(--ink)}
+.unit-card .unit-tr{margin-top:16px;padding-left:14px;border-left:3px solid rgba(167,128,59,.45);font-size:15px;line-height:2;color:var(--ink2)}
+.unit-card .unit-pat{margin-top:10px;font-size:12.5px;line-height:1.9;color:var(--gold)}
+.word-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:11px 12px;background:rgba(158,59,43,.045);border:1px solid rgba(158,59,43,.16);border-radius:3px}
+.word-tags .wt-label{font-size:10px;letter-spacing:.16em;color:var(--seal);align-self:center;margin-right:2px}
+.word-tag{display:inline-flex;align-items:baseline;gap:5px;padding:3px 8px;background:rgba(255,255,255,.45);border:1px solid var(--line);border-radius:2px;font-size:12.5px;line-height:1.6;color:var(--ink2)}
+.word-tag b{font-family:var(--read-serif);font-size:17px;font-weight:600;color:var(--seal);letter-spacing:.04em}
+.word-tag em{font-style:normal;color:var(--ink2)}
+.pair-stage{padding:28px 32px}
+.pair-lines .pair-line{padding:11px 0;border-bottom:1px dashed var(--line)}
+.pair-lines .pair-line:last-child{border-bottom:0}
+.pair-lines .pair-line b{display:block;font-family:var(--read-serif);font-size:calc(24px * var(--fs));line-height:2;letter-spacing:.05em;font-weight:500;color:var(--ink)}
+.pair-cue{background:var(--card2);border-left:3px solid var(--seal);padding:14px 18px;border-radius:2px;margin:4px 0 16px}
+.pair-cue .cue-label{font-size:10px;letter-spacing:.18em;color:var(--seal);margin-bottom:5px}
+.pair-cue .cue-text{font-size:15px;line-height:1.9;color:var(--ink2)}
+.pair-cue .cue-text b{color:var(--ink);font-weight:600}
+.big-answer textarea{font-family:var(--read-serif);font-size:17px;line-height:2}
+.whole-stage{padding:26px 30px}
+.whole-lines{font-family:var(--read-serif);font-size:calc(18px * var(--fs));line-height:2.05;letter-spacing:.03em;color:var(--ink);max-height:46vh;overflow:auto;padding-right:8px}
+.whole-lines div{padding:1px 0}
+.whole-cue{font-size:12.5px;line-height:1.9;color:var(--ink3);margin-top:14px}
+.word-single{padding:28px 34px;min-height:390px}
+.word-context{font-family:var(--read-serif);font-size:calc(21px * var(--fs));line-height:2;color:var(--ink2);padding:14px 18px;background:var(--card2);border-left:3px solid var(--line2);margin-bottom:22px}
+.word-context .hl{font-size:1.12em;color:var(--seal);background:linear-gradient(transparent 58%,rgba(158,59,43,.20) 58%)}
+.word-single .word-head h3{font-size:44px}
+.word-single .word-ask{font-size:15px;color:var(--ink2);line-height:1.8;margin:8px 0 6px}
+.word-single .word-ans{font-family:var(--read-serif);font-size:17px;line-height:1.95;min-height:92px}
+.word-single .word-ref{font-size:15px;line-height:1.95;margin-top:14px}
+.word-single .deck-foot{margin-top:18px}
+.word-grid.single{grid-template-columns:1fr}
+.overview-page{padding:34px 42px}
+.ov-hero{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:24px}
+.ov-hero .page-kicker{margin-bottom:10px}
+.under-summary-big{font-family:var(--read-serif);font-size:calc(24px * var(--fs));line-height:2.1;letter-spacing:.03em;color:var(--ink);text-indent:2em}
+.ov-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:18px}
+.ov-card{padding:18px 20px;background:var(--card2);border:1px solid var(--line);border-radius:3px}
+.ov-card h4{font-family:var(--read-serif);font-size:16px;letter-spacing:.12em;color:var(--seal);font-weight:500;margin-bottom:8px}
+.ov-card p{font-size:16px;line-height:2;color:var(--ink2)}
+.ov-map{margin-top:22px;border-top:1px dashed var(--line);padding-top:18px}
+.ov-map h4{font-family:var(--read-serif);font-size:16px;letter-spacing:.12em;color:var(--seal);font-weight:500;margin-bottom:10px}
+.ov-map-flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.ov-map-flow span{padding:5px 10px;background:rgba(158,59,43,.07);border:1px solid rgba(158,59,43,.22);border-radius:2px;font-size:12.5px;color:var(--ink2)}
+.ov-map-flow i{color:var(--line2);font-style:normal}
+.struct-flow{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.struct-node{position:relative;padding:16px 17px 15px 46px;background:var(--card2);border:1px solid var(--line);border-radius:3px}
+.struct-node .sn{position:absolute;left:14px;top:16px;font-family:var(--read-serif);font-size:12px;color:var(--seal);letter-spacing:.08em}
+.struct-node b{display:block;font-family:var(--read-serif);font-size:18px;letter-spacing:.05em;color:var(--seal);font-weight:500;margin-bottom:5px}
+.struct-node p{font-size:14.5px;line-height:1.9;color:var(--ink2)}
+.struct-node:after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:1px;background:var(--line2)}
+.struct-node:nth-child(2n):after{display:none}
+.struct-note{margin-top:14px;padding:11px 14px;border-left:3px solid var(--gold);background:rgba(167,128,59,.07);font-size:13px;line-height:1.9;color:var(--ink2)}
+.device-cards{display:grid;gap:14px}
+.device-card{padding:18px 20px;background:var(--card2);border:1px solid var(--line);border-radius:3px}
+.device-card .dc-head{display:flex;align-items:baseline;gap:10px;margin-bottom:7px}
+.device-card .dc-head b{font-family:var(--read-serif);font-size:21px;color:var(--seal);letter-spacing:.06em;font-weight:500}
+.device-card .dc-head span{font-size:10px;letter-spacing:.14em;color:var(--ink3)}
+.device-card .dc-quote{font-family:var(--read-serif);font-size:17px;line-height:2;color:var(--ink);padding:8px 12px;background:rgba(158,59,43,.05);border-left:2px solid rgba(158,59,43,.35);margin:6px 0 9px}
+.device-card .dc-body{font-size:16px;line-height:2;color:var(--ink2)}
+.device-card .dc-meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink3)}
+.device-card .dc-meta b{color:var(--seal);font-weight:500}
+.device-card .dc-context{margin-top:14px;padding:12px 14px;background:rgba(255,255,255,.35);border:1px solid var(--line);border-radius:2px}
+.device-card .dc-context .dc-ctx-label{font-size:10px;letter-spacing:.16em;color:var(--seal);margin-bottom:7px}
+.device-card .dc-context .dc-ctx-line{font-family:var(--read-serif);font-size:16px;line-height:1.95;color:var(--ink3);padding:2px 0}
+.device-card .dc-context .dc-ctx-line.on{color:var(--ink);font-weight:600;background:rgba(158,59,43,.06);border-left:2px solid var(--seal);padding-left:8px}
+.device-card .dc-tip{margin-top:12px;font-size:12.5px;line-height:1.9;color:var(--ink3);border-left:3px solid var(--gold);padding-left:11px}
+.device-card .dc-tip b{color:var(--seal);font-weight:500}
+.device-page{min-height:0}
+.turn-cards{display:grid;gap:11px}
+.turn-item{display:grid;grid-template-columns:36px 1fr;gap:12px;padding:14px 16px;border:1px solid var(--line);background:var(--card2);border-radius:3px}
+.turn-item .turn-no{font-family:var(--read-serif);font-size:15px;color:var(--seal);padding-top:2px}
+.turn-item .turn-at{font-family:var(--read-serif);font-size:17px;line-height:1.9;color:var(--ink)}
+.turn-item .turn-flow{display:flex;align-items:center;gap:9px;margin-top:5px;font-size:15px;color:var(--ink2)}
+.turn-item .turn-flow b{color:var(--seal);font-weight:500}
+.turn-item .turn-why{font-size:15px;line-height:1.9;color:var(--ink2);margin-top:5px}
+.story-text{font-family:var(--read-serif);font-size:calc(19.5px * var(--fs));line-height:2.2}
+.story-note{font-size:12px}
+.under-bg,.ov-card p,.device-card .dc-body,.turn-item .turn-why,.turn-item .turn-flow{font-family:var(--read-serif)}
+.under-bg{font-size:16.5px}
+.ov-card p{font-size:16px}
+.device-card .dc-body{font-size:16px}
+.turn-item .turn-why{font-size:15px}
+.quote-line{font-family:var(--read-serif);font-size:calc(19px * var(--fs));line-height:2.05;color:var(--ink);padding:8px 0;border-bottom:1px dashed var(--line)}
+.under-bg{font-size:17px}
+/* ===== 理解：概览 / 作者 / 情绪 / 骨架 一幕一页 ===== */
+.under-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:30px;align-items:start}
+.ov-art{margin:0}
+.ov-art .scene{width:100%;height:330px;object-fit:cover}
+.ov-art-cap{font-size:10.5px;letter-spacing:.16em;color:var(--ink3);text-align:center;margin-top:2px}
+.scene{display:block;width:100%;height:100%;object-fit:cover;border:0;position:absolute;inset:0;mix-blend-mode:multiply;
+  -webkit-mask-image:radial-gradient(ellipse 82% 78% at 50% 48%, #000 48%, rgba(0,0,0,.55) 70%, transparent 88%);
+  mask-image:radial-gradient(ellipse 82% 78% at 50% 48%, #000 48%, rgba(0,0,0,.55) 70%, transparent 88%)}
+.scene-slot{display:block;width:100%;height:100%;position:relative}
+.scene-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  width:100%;height:100%;min-height:200px;box-sizing:border-box;padding:16px;
+  background:repeating-linear-gradient(135deg,rgba(158,59,43,.028) 0 10px,transparent 10px 20px),var(--card);
+  border:1px dashed rgba(158,59,43,.4);border-radius:4px;color:var(--ink3)}
+.scene-ph .ph-mark{font-family:var(--read-serif);font-size:20px;letter-spacing:.24em;color:var(--seal);opacity:.7}
+.scene-ph .ph-hint{font-size:12.5px;letter-spacing:.06em;color:var(--ink2)}
+.scene-ph .ph-path{font-family:var(--mono,monospace);font-size:10.5px;letter-spacing:.02em;color:var(--ink3);opacity:.8;
+  border-top:1px dashed var(--line2);padding-top:7px;margin-top:2px}
+.ov-art .scene-ph,.author-art .scene-ph,.ts-figure .scene-ph,.scene-wrap .scene-ph{height:100%}
+.author-page{padding:34px 42px}
+.author-hero{display:grid;grid-template-columns:250px minmax(0,1fr);gap:30px;align-items:center;margin-bottom:10px}
+.author-art{height:220px}
+.author-name b{display:block;font-family:var(--read-serif);font-size:32px;letter-spacing:.12em;color:var(--ink);font-weight:500}
+.author-name span{display:block;margin-top:6px;font-size:11.5px;letter-spacing:.2em;color:var(--ink3)}
+.author-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.author-tags span{font-size:11.5px;padding:3px 9px;border:1px solid var(--line);border-radius:2px;color:var(--ink2)}
+.author-block{margin-top:20px;padding-top:16px;border-top:1px dashed var(--line)}
+.author-block h4{font-family:var(--read-serif);font-size:17px;letter-spacing:.14em;color:var(--seal);font-weight:500;margin-bottom:8px}
+.author-tip{margin-top:22px;padding:12px 16px;border-left:3px solid var(--gold);background:rgba(167,128,59,.07);font-size:13.5px;line-height:1.95;color:var(--ink2)}
+.turn-stage{position:relative;height:300px;margin:8px 0 24px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:26px;align-items:center}
+.turn-stage .ts-figure{height:280px}
+.turn-stage .ts-flow{display:flex;align-items:center}
+.turn-stage .ts-side{flex:0 0 auto;min-width:110px}
+.turn-stage .ts-side small{display:block;font-size:10px;letter-spacing:.2em;color:var(--ink3);margin-bottom:6px}
+.turn-stage .ts-side b{font-family:var(--read-serif);font-size:34px;letter-spacing:.12em;font-weight:500;line-height:1.3;display:block}
+.turn-stage .ts-side.from b{color:var(--ink3)}
+.turn-stage .ts-side.to{text-align:right}
+.turn-stage .ts-side.to b{color:var(--seal)}
+.turn-stage .ts-arrow{flex:1 1 auto;height:44px;margin:0 20px}
+.turn-stage .ts-arrow i{display:block;height:100%;background:linear-gradient(90deg,rgba(158,59,43,.04),rgba(158,59,43,.5));clip-path:polygon(0 26%,76% 26%,76% 0,100% 50%,76% 100%,76% 74%,0 74%)}
+.turn-at-big{font-family:var(--read-serif);font-size:calc(25px * var(--fs));line-height:2;color:var(--ink);border-left:3px solid var(--seal);padding-left:18px;margin-bottom:16px;letter-spacing:.03em}
+.turn-why-big{font-family:var(--read-serif);font-size:16.5px;line-height:2.1;color:var(--ink2)}
+.turn-track{display:flex;align-items:center;margin-top:28px;padding-top:20px;border-top:1px dashed var(--line)}
+.turn-track .tt-step{display:flex;align-items:baseline;gap:7px;padding:7px 13px;border:1px solid var(--line);border-radius:2px;background:var(--card2);opacity:.42;transition:.2s}
+.turn-track .tt-step.past{opacity:.7}
+.turn-track .tt-step.on{opacity:1;border-color:rgba(158,59,43,.55);background:rgba(158,59,43,.08);box-shadow:0 6px 18px -12px rgba(158,59,43,.7)}
+.turn-track .tt-no{font-size:9.5px;letter-spacing:.1em;color:var(--ink3)}
+.turn-track .tt-to{font-family:var(--read-serif);font-size:15px;color:var(--ink)}
+.turn-track .tt-step.on .tt-to{color:var(--seal);font-weight:600}
+.turn-track .tt-link{flex:1 1 auto;height:1px;background:var(--line2);margin:0 8px;min-width:8px;position:relative}
+.turn-track .tt-link:after{content:"";position:absolute;right:0;top:-3px;width:5px;height:5px;border-top:1px solid var(--line2);border-right:1px solid var(--line2);transform:rotate(45deg)}
+.turn-hint{margin-top:18px;font-size:12.5px;line-height:1.9;color:var(--ink3);border-left:3px solid var(--gold);padding-left:12px}
+.struct-page{padding:30px 34px}
+.struct-layout{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:26px;align-items:start}
+.scene-wrap{position:relative;height:250px;margin-bottom:2px}
+.scene-wrap .sa-no{position:absolute;left:6px;top:4px;z-index:2;font-family:var(--read-serif);font-size:12px;letter-spacing:.18em;color:var(--seal);opacity:.85}
+.struct-title{font-family:var(--read-serif);font-size:calc(33px * var(--fs));letter-spacing:.18em;color:var(--seal);font-weight:500;margin:20px 0 12px}
+.struct-quote{font-family:var(--read-serif);font-size:calc(19px * var(--fs));line-height:2;color:var(--ink);padding:12px 16px;background:rgba(158,59,43,.05);border-left:3px solid rgba(158,59,43,.4);margin-bottom:14px}
+.struct-body{font-family:var(--read-serif);font-size:calc(17px * var(--fs));line-height:2.1;color:var(--ink2)}
+.struct-page .context-rail{position:sticky;top:82px}
+@media (max-width:1180px){
+  .under-layout,.struct-layout{grid-template-columns:1fr}
+  .ov-art{order:-1}
+  .ov-art .scene{height:220px}
+  .struct-page .context-rail{position:relative;top:0;order:-1}
+  .struct-page .ctx-body{max-height:190px}
+  .author-hero{grid-template-columns:150px minmax(0,1fr)}
+  .author-art{height:150px}
+  .turn-stage{grid-template-columns:1fr;height:auto}
+  .turn-stage .ts-figure{height:190px}
+  .turn-stage .ts-side b{font-size:26px}
+}
+.ai-box{margin-top:16px;border:1px solid rgba(62,107,90,.35);background:rgba(62,107,90,.06);border-radius:3px;padding:16px 18px}
+.ai-box .ai-head{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.ai-box .ai-head b{font-family:var(--read-serif);font-size:17px;color:var(--jade);letter-spacing:.08em}
+.ai-box .ai-score{font-family:var(--read-serif);font-size:30px;color:var(--jade)}
+.ai-box .ai-score small{font-size:12px;color:var(--ink3)}
+.ai-box .ai-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.ai-box .ai-split div{padding:8px 10px;background:rgba(255,255,255,.35);border:1px solid var(--line);font-size:13px;line-height:1.8}
+.ai-box .ai-split b{color:var(--seal);font-weight:500}
+.ai-box .ai-fb{font-size:14px;line-height:1.95;color:var(--ink2);white-space:pre-wrap}
+.ai-box .ai-kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ai-box .ai-kw span{font-size:11.5px;padding:3px 7px;border:1px solid var(--line);border-radius:2px;color:var(--ink2)}
+.ai-box .ai-kw span.bad{border-color:rgba(158,59,43,.4);color:var(--seal);background:rgba(158,59,43,.06)}
+.ai-box .ai-raw{font-size:12px;line-height:1.8;color:var(--ink3);white-space:pre-wrap}
+.ai-unset{font-size:11.5px;color:var(--ink3);line-height:1.8;margin-top:8px}
+.ai-unset a{color:var(--seal);border-bottom:1px solid rgba(158,59,43,.4)}
+.ai-set-block{margin-top:18px}
+.ai-set-block .ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ai-set-block .ai-field{display:grid;gap:5px}
+.ai-set-block .ai-field label{font-size:11px;letter-spacing:.12em;color:var(--ink3)}
+.ai-set-block input{width:100%;border:1px solid var(--line2);background:var(--card2);padding:9px 11px;font-size:13px;color:var(--ink);outline:none;border-radius:2px}
+.ai-set-block input:focus{border-color:var(--seal)}
+.ai-set-block .ai-wide{grid-column:1/-1}
+.ai-set-block .ai-actions{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.ai-set-block .ai-actions label{white-space:nowrap}
+.ai-set-block .ai-status{font-size:11.5px;color:var(--ink3);line-height:1.8}
+.ai-set-block .ai-status.ok{color:var(--jade)}
+.ai-set-block .ai-status.bad{color:var(--seal)}
+.ai-note{font-size:11px;line-height:1.9;color:var(--ink3);margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+
+@media (max-width:1180px){
+  .ov-grid,.ai-set-block .ai-grid{grid-template-columns:1fr}
+  .struct-flow{grid-template-columns:1fr}
+  .struct-node:after{display:none}
+}
+@media (max-width:1100px){
+  .home-grid,.theme-grid,.facts{grid-template-columns:1fr}
+  .gates-grid{grid-template-columns:repeat(2,1fr)}
+  .book-grid,.motif-grid{grid-template-columns:1fr}
+  .reader-card{padding:26px 24px}
+  .reader-text{font-size:calc(24px * var(--fs))}
+  .reader-nav{gap:10px; flex-wrap:wrap}
+  .turn-item{grid-template-columns:30px 1fr; gap:10px}
+  .understand-actions{flex-wrap:wrap}
+  .story-page{grid-template-columns:1fr}
+  .story-art{border-left:0; border-top:1px solid var(--line); min-height:220px}
+  .turn-cards,.word-grid{grid-template-columns:1fr}
+  .exam-poems{grid-template-columns:1fr}
+  .next-page{padding:34px 28px}
+}
+
+/* ============ v0.5 体验增强 ============ */
+/* 滚动条：主题化、默认隐去、悬停浮现 */
+#view, #view *{scrollbar-width:thin; scrollbar-color:transparent transparent}
+#view:hover, #view:hover *{scrollbar-color:rgba(158,59,43,.28) transparent}
+::-webkit-scrollbar{width:9px; height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:transparent; border-radius:6px; border:2px solid transparent; background-clip:padding-box; transition:background .2s}
+#view:hover::-webkit-scrollbar-thumb{background:rgba(158,59,43,.26); background-clip:padding-box}
+#view::-webkit-scrollbar-thumb:hover, #view:hover::-webkit-scrollbar-thumb:hover{background:rgba(158,59,43,.5); background-clip:padding-box}
+body.dark #view:hover::-webkit-scrollbar-thumb{background:rgba(212,106,85,.35); background-clip:padding-box}
+
+/* 顶栏：与下方同色、去割裂感 */
+#topbar{background:var(--paper); border-bottom:1px solid var(--line); box-shadow:0 1px 0 rgba(255,255,255,.35) inset}
+body.dark #topbar{background:var(--paper)}
+#topbar:after{content:""; position:absolute; left:34px; right:34px; bottom:-1px; height:1px; background:linear-gradient(90deg,var(--seal),transparent 22%,transparent 78%,var(--jade)); opacity:.28}
+.top-actions{display:flex; align-items:center; gap:7px}
+.iconbtn{width:30px; height:30px; border:1px solid var(--line); border-radius:3px; background:transparent; color:var(--ink2); display:grid; place-items:center; cursor:pointer; font-size:13px; font-family:var(--serif); transition:.18s; position:relative}
+.iconbtn:hover{color:var(--seal); border-color:var(--seal); background:rgba(158,59,43,.06)}
+.iconbtn.on{color:var(--seal); border-color:rgba(158,59,43,.5); background:rgba(158,59,43,.09)}
+.iconbtn .kbd-mini{position:absolute; right:-3px; top:-5px; font-family:var(--sans); font-size:8px; color:var(--ink3); background:var(--card); border:1px solid var(--line); border-radius:2px; padding:0 2px}
+.backbtn{display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 11px 0 8px; margin-right:2px; border:1px solid var(--line); border-radius:3px; background:var(--card); color:var(--ink2); cursor:pointer; font-size:12px; letter-spacing:.06em; transition:.18s}
+.backbtn:hover{color:var(--seal); border-color:var(--seal); background:rgba(158,59,43,.05)}
+.backbtn .arrow{font-size:16px; line-height:1; transform:translateY(-1px)}
+
+/* 左侧设置入口 */
+#railnav .rail-set{margin-top:6px}
+#railnav .rail-set .ic{border-style:dashed}
+
+/* 快捷键角标：自动给可操作按钮编号 */
+[data-kbd]{position:relative}
+/* 喇叭被快捷键引擎打角标后会被 [data-kbd] 的 position:relative 覆盖，显式还原定位 */
+.speaker[data-kbd]{position:absolute; right:0; top:50%; transform:translateY(-50%)}
+[data-kbd]:after{content:attr(data-kbd); position:absolute; right:-5px; top:-6px; min-width:15px; height:15px; padding:0 3px; border:1px solid var(--line2); border-radius:3px; background:var(--card); color:var(--ink3); font-family:var(--sans); font-size:9px; line-height:13px; text-align:center; box-shadow:0 1px 2px rgba(0,0,0,.08); pointer-events:none; opacity:.85; transition:.15s}
+[data-kbd]:hover:after{border-color:var(--seal); color:var(--seal)}
+body.hints-off [data-kbd]:after{display:none}
+/* 空格主操作高亮 */
+[data-kbd-main]{box-shadow:0 0 0 1px rgba(158,59,43,.28)}
+body.hints-off [data-kbd-main]{box-shadow:none}
+
+/* 快捷键设置表 */
+.keytable{width:100%; border-collapse:collapse; font-size:12.5px}
+.keytable th,.keytable td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line)}
+.keytable th{color:var(--ink3); font-weight:500; font-size:11px; letter-spacing:.1em}
+.keytable td:first-child{color:var(--ink2)}
+.keytable kbd{display:inline-block; min-width:22px; padding:2px 7px; border:1px solid var(--line2); border-bottom-width:2px; border-radius:3px; background:var(--card); color:var(--ink); font-family:var(--sans); font-size:11px; text-align:center}
+
+/* 背景纹理：更丰富的宣纸质感 */
+body:before{content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(167,128,59,.06), transparent 32%),
+    radial-gradient(circle at 18% 82%, rgba(62,107,90,.05), transparent 30%)}
+body.dark:before{opacity:.7}
+#app{position:relative; z-index:1}
+
+/* 卡片线条丰富化 */
+.card{position:relative}
+.card:before{content:""; position:absolute; left:0; top:14px; bottom:14px; width:2px; background:linear-gradient(180deg,transparent,rgba(158,59,43,.18),transparent); border-radius:1px; pointer-events:none}
+.set-block:before,.hero:before{display:none}
+
+/* 快捷键帮助浮层 */
+#keyHelp{position:fixed; inset:0; z-index:80; display:none; align-items:center; justify-content:center; background:rgba(30,25,18,.35); backdrop-filter:blur(3px)}
+#keyHelp.show{display:flex}
+#keyHelp .kh-card{width:min(560px,90vw); max-height:80vh; overflow:auto; background:var(--card); border:1px solid var(--line2); border-radius:6px; box-shadow:0 30px 80px -30px rgba(0,0,0,.6); padding:26px 30px}
+#keyHelp h3{font-family:var(--serif); font-size:20px; margin-bottom:4px}
+#keyHelp .kh-sub{font-size:11.5px; color:var(--ink3); margin-bottom:18px}
+#keyHelp .kh-close{float:right}
+#keyHelp .kh-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px 20px}
+#keyHelp .kh-item{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:12.5px; color:var(--ink2)}
+
+/* ============ v0.6 原生标题栏隐藏后的可拖动区 ============ */
+/* titleBarStyle:hidden 后系统标题栏由 titleBarOverlay 画，但其本身可拖动区有限；
+   把顶栏空白区设为拖动区，交互元素显式排除，保证窗口可拖、按钮可点。 */
+#topbar{-webkit-app-region:drag; app-region:drag; user-select:none}
+#topbar a, #topbar button, #topbar input, #topbar select,
+#topbar .iconbtn, #topbar .backbtn, #topbar .gear, #topbar .bookchip,
+#topbar .mini-stat, #topbar #topright, #topbar #crumb a{-webkit-app-region:no-drag; app-region:no-drag; user-select:auto}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="rail">
+    <div class="brand">
+      <div class="zi">文</div><div class="zi">迹</div>
+      <div class="seal">古文</div>
+    </div>
+    <nav class="railnav" id="railnav">
+      <a href="#/home" data-k="home"><span class="ic">案</span><span class="lb">书案</span></a>
+      <a href="#/library" data-k="library"><span class="ic">卷</span><span class="lb">卷目</span></a>
+      <a href="#/settings" data-k="settings" class="rail-set" title="设置（快捷键 / 主题 / AI）"><span class="ic">设</span><span class="lb">设置</span></a>
+    </nav>
+    <div class="rail-foot">腹有诗书气自华</div>
+  </aside>
+  <div id="main">
+    <header id="topbar">
+      <div id="crumb"></div>
+      <div class="top-right" id="topright"></div>
+    </header>
+    <section id="view"></section>
+  </div>
+</div>
+
+<div class="word-tip" id="wordTip"><i class="wt-arrow"></i><div class="wt-k"></div><div class="wt-t"></div><div class="wt-g"></div></div>
+
+<div id="keyHelp"><div class="kh-card">
+  <button class="btn small kh-close" id="khClose">关闭 ×</button>
+  <h3>快捷键一览</h3>
+  <div class="kh-sub">按钮右上角的数字就是它的快捷键，直接按数字键即可触发；连续操作重复按同一个键就行。</div>
+  <div class="kh-grid" id="khGrid"></div>
+</div></div>
+
+<script src="../data/books.js"></script>
+<script src="../data/theme-v04.js"></script>
+<script src="../data/poems-extra.js"></script>
+<script>
+/* ================= 基础 ================= */
+const DATA = window.WENJI_DATA;
+const LSKEY = 'wenji.state.v1';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PUNC = /[\s，。！？；：、“”‘’《》（）〈〉…—·,\.!\?;:"'()\[\]【】\-\u3000]/g;
+const norm = s => String(s).replace(PUNC, '');
+const pad = n => String(n).padStart(2, '0');
+const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<span class="hl">$1</span>');
+
+const AI_DEFAULT = {enabled:false, endpoint:'https://api.deepseek.com/v1/chat/completions', model:'deepseek-chat', key:''};
+function aiConfig(){
+  const st = S.settings || {};
+  return Object.assign({}, AI_DEFAULT, st.ai || {});
+}
+function aiReady(){
+  const c = aiConfig();
+  return !!(c.enabled && c.endpoint && c.model && c.key);
+}
+function aiEndpoint(url){
+  let u = String(url || '').trim().replace(/\/+$/, '');
+  if(!/^https?:\/\//i.test(u)) return u;
+  if(!/\/chat\/completions$/i.test(u)) u += '/chat/completions';
+  return u;
+}
+async function callAI(messages, temperature){
+  const c = aiConfig();
+  if(!c.enabled) throw new Error('AI 接口未启用，请到“设置 → AI 判分”打开。');
+  if(!c.key) throw new Error('还没有填 API Key，请到“设置 → AI 判分”填写。');
+  let content = '';
+  if(window.wenjiAI && typeof window.wenjiAI.chat === 'function'){
+    const r = await window.wenjiAI.chat({endpoint:aiEndpoint(c.endpoint), key:c.key, model:c.model, messages, temperature:(temperature == null ? 0.2 : temperature)});
+    if(!r || r.error) throw new Error((r && r.error) || 'AI 没有返回内容。');
+    content = r.content || '';
+  }else{
+    const res = await fetch(aiEndpoint(c.endpoint), {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer ' + c.key},
+      body:JSON.stringify({model:c.model, messages, temperature:(temperature == null ? 0.2 : temperature), stream:false})
+    });
+    const data = await res.json().catch(() => ({}));
+    if(!res.ok) throw new Error(data.error && data.error.message ? data.error.message : ('请求失败：HTTP ' + res.status));
+    content = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+  }
+  if(!content) throw new Error('AI 返回为空。');
+  return content;
+}
+function parseAIJson(text){
+  let s = String(text || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if(a >= 0 && b > a) s = s.slice(a, b + 1);
+  try{ return JSON.parse(s); }catch(e){ return null; }
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LSKEY);
+    if(raw){ const s = JSON.parse(raw); if(s && typeof s === 'object') return Object.assign({bookId:'xbb-xia', prog:{}, wrong:[], settings:{font:1,theme:'paper'}, last:''}, s); }
+  }catch(e){}
+  return {bookId:'xbb-xia', prog:{}, wrong:[], settings:{font:1,theme:'paper'}, last:''};
+}
+let S = loadState();
+function save(){ try{ localStorage.setItem(LSKEY, JSON.stringify(S)); }catch(e){} }
+function P(id){
+  if(!S.prog[id] || typeof S.prog[id] !== 'object') S.prog[id] = {};
+  const p = S.prog[id];
+  if(!p.recite) p.recite = {};
+  if(!p.quiz) p.quiz = {};
+  if(!p.theme) p.theme = {};
+  return p;
+}
+function bookById(id){ return DATA.books.find(b => b.id === id); }
+function poemById(id){
+  for(const b of DATA.books){ const p = b.poems.find(x => x.id === id); if(p) return { poem:p, book:b }; }
+  return null;
+}
+function readyPoemsOf(book){ return book.poems.filter(p => p.ready); }
+function mastered(id){
+  const wrap = poemById(id);
+  const poem = wrap ? wrap.poem : null;
+  const p = P(id);
+  const r = p.recite || {};
+  const lineDone = (r.line && r.line.done) || ['dragon','fill','dict'].some(k => r[k] && r[k].score != null);
+  const dictDone = !poem || !(poem.dictation && poem.dictation.length) || (r.dictation && r.dictation.done);
+  const wordsOk = !poem || !(poem.keyWords && poem.keyWords.length) || wordsDone(poem);
+  const examDone = (p.exam && p.exam.done) || (p.quiz && p.quiz.done);
+  return !!(p.read && lineDone && dictDone && wordsOk && p.theme && p.theme.done && examDone);
+}
+function dotsHtml(id){
+  const wrap = poemById(id);
+  const poem = wrap ? wrap.poem : null;
+  const p = P(id);
+  const r = p.recite || {};
+  const lineDone = (r.line && r.line.done) || ['dragon','fill','dict'].some(k => r[k] && r[k].score != null);
+  const dictDone = !poem || !(poem.dictation && poem.dictation.length) || (r.dictation && r.dictation.done);
+  const wordsOk = !poem || !(poem.keyWords && poem.keyWords.length) || wordsDone(poem);
+  const examDone = (p.exam && p.exam.done) || (p.quiz && p.quiz.done);
+  const cls = v => v ? 'dot on' : 'dot';
+  const reciteCls = (lineDone && dictDone) ? 'dot on' : ((lineDone || dictDone) ? 'dot half' : 'dot');
+  return `<div class="dots" title="诵读 / 背诵 / 字句 / 理解 / 真题">
+    <span class="${cls(p.read)}"></span><span class="${reciteCls}"></span><span class="${cls(wordsOk)}"></span><span class="${cls(p.theme&&p.theme.done)}"></span><span class="${cls(examDone)}"></span>
+  </div>`;
+}
+function statusText(id){
+  const p = P(id);
+  if(mastered(id)) return '已掌握';
+  const r = p.recite || {};
+  const begun = p.read || (r.line && r.line.done) || (r.dictation && r.dictation.done)
+    || (p.words && ((p.words.wordSeen && p.words.wordSeen.length) || (p.words.transSeen && p.words.transSeen.length) || p.words.done))
+    || (p.theme && p.theme.done) || (p.exam && p.exam.done) || (p.quiz && p.quiz.done);
+  return begun ? '进行中' : '未开始';
+}
+function addWrong(o){
+  const key = o.poemId + '|' + o.type + '|' + (o.expected || o.label || '');
+  const ex = S.wrong.find(w => w.key === key);
+  if(ex){ ex.count = (ex.count || 1) + 1; ex.at = Date.now(); if(o.actual) ex.actual = o.actual; }
+  else S.wrong.unshift(Object.assign({key, count:1, at:Date.now()}, o));
+  S.wrong = S.wrong.slice(0, 300);
+  save();
+}
+function fmtDate(t){
+  const d = new Date(t); return `${d.getMonth()+1}月${d.getDate()}日`;
+}
+
+/* ================= 路由 ================= */
+let viewState = { readTrans:true };
+
+function renderSidebar(k){
+  $$('#railnav a').forEach(a => a.classList.toggle('on', a.dataset.k === k));
+}
+// 计算当前页的返回目标：一级页回书案，二级页回上级，学习关卡回本篇。
+function backTarget(){
+  const raw = (location.hash || '#/home').slice(1).split('?')[0];
+  const seg = raw.split('/').filter(Boolean);
+  const name = seg[0] || 'home';
+  if(name === 'home' || name === 'library' || name === 'settings') return null;
+  if(name === 'book') return '#/library';
+  if(name === 'motif') return seg[1] ? '#/motif' : '#/home';
+  if(name === 'wrong') return '#/home';
+  // 学习关卡与篇目页统一回到本篇；本篇页回书册目录
+  if(['read','recite','words','understand','exam','quiz','theme'].includes(name)){
+    return seg[1] ? '#/poem/' + seg[1] : '#/home';
+  }
+  if(name === 'poem') return '#/book/' + (S.bookId || 'xbb-xia');
+  return '#/home';
+}
+function topbar(crumb, extra){
+  const back = backTarget();
+  const backHtml = back ? `<button class="backbtn" data-go="${back}" title="返回（Esc）"><span class="arrow">‹</span>返回</button>` : '';
+  $('#crumb').innerHTML = backHtml + crumb;
+  const b = bookById(S.bookId);
+  const ready = b ? readyPoemsOf(b).length : 0;
+  const done = b ? readyPoemsOf(b).filter(p => mastered(p.id)).length : 0;
+  $('#topright').innerHTML = (extra || '') +
+    `<span class="bookchip"><i></i>${esc(b ? b.short : '')}</span>` +
+    `<span class="mini-stat">已掌握 <b>${done}</b> / ${ready}</span>` +
+    `<div class="top-actions">` +
+      `<button class="iconbtn" id="btnFullscreen" title="全屏独占（F11）" data-kbd-mini="F11">⛶</button>` +
+      `<button class="iconbtn" id="btnKeyHelp" title="快捷键一览（?）" data-kbd-mini="?">⌨</button>` +
+    `</div>`;
+  const fs = $('#btnFullscreen');
+  if(fs) fs.onclick = toggleFullscreen;
+  const kh = $('#btnKeyHelp');
+  if(kh) kh.onclick = () => $('#keyHelp').classList.toggle('show');
+}
+function go(h){ location.hash = h; }
+
+function route(){
+  const raw = (location.hash || '#/home').slice(1);
+  const [pathPart, queryPart] = raw.split('?');
+  const seg = pathPart.split('/').filter(Boolean);
+  const q = {};
+  if(queryPart) queryPart.split('&').forEach(kv => { const [k,v] = kv.split('='); q[k] = v; });
+  applySettings();
+
+  const name = seg[0] || 'home';
+  if(name === 'home') return viewHome();
+  if(name === 'library') return viewLibrary();
+  if(name === 'book') return viewBook(seg[1] || S.bookId);
+  if(name === 'poem') return viewPoem(seg[1]);
+  if(name === 'read') return viewRead(seg[1]);
+  if(name === 'recite') return viewRecite(seg[1], seg[2] || 'line');
+  if(name === 'words') return viewWords(seg[1], seg[2] || 'word');
+  if(name === 'understand') return viewUnderstand(seg[1]);
+  if(name === 'exam') return viewExam(seg[1]);
+  if(name === 'quiz') return viewQuiz(seg[1], q.scope === 'theme' ? 'theme' : 'quiz');
+  if(name === 'theme') return viewUnderstand(seg[1]);
+  if(name === 'motif') return seg[1] ? viewMotifDetail(seg[1]) : viewMotifList();
+  if(name === 'wrong') return viewWrong();
+  if(name === 'settings') return viewSettings();
+  viewHome();
+}
+window.addEventListener('hashchange', () => { route(); document.getElementById('view').scrollTop = 0; });
+
+function applySettings(){
+  const st = S.settings || {font:1, theme:'paper'};
+  document.documentElement.style.setProperty('--fs', String(st.font || 1));
+  document.body.classList.toggle('dark', st.theme === 'dark');
+  try{ if(window.wenjiWin && window.wenjiWin.titlebar) window.wenjiWin.titlebar(st.theme === 'dark'); }catch(e){}
+}
+
+/* ================= 首页 ================= */
+function viewHome(){
+  renderSidebar('home');
+  topbar('<span>书案</span><span class="sep">·</span><b>今日</b>');
+  const b = bookById(S.bookId) || DATA.books[0];
+  const ready = readyPoemsOf(b);
+  const done = ready.filter(p => mastered(p.id));
+  const pct = ready.length ? Math.round(done.length / ready.length * 100) : 0;
+  const last = S.last ? poemById(S.last) : null;
+  const firstUnread = ready.find(p => !P(p.id).read) || ready[0];
+  const dictTotal = ready.reduce((n, p) => n + ((p.dictation || []).length), 0);
+  const today = new Date();
+
+  $('#view').innerHTML = `<div class="wrap rise">
+    <div class="home-grid">
+      <section class="card hero">
+        <div class="hero-top">
+          <div class="cover-mini"><div class="vt">${esc(b.short)}</div><div class="vs">文</div></div>
+          <div class="grow">
+            <div class="eyebrow">当前教材</div>
+            <h2>${esc(b.name)}</h2>
+            <div class="grade">${esc(b.grade)} · ${esc(b.press)} · 古诗文 ${b.poems.length} 篇</div>
+            <div class="hero-stats">
+              <div class="stat"><b>${done.length}</b><span>已掌握</span></div>
+              <div class="stat"><b>${ready.length}</b><span>已精编</span></div>
+              <div class="stat"><b>${dictTotal}</b><span>道理解性默写</span></div>
+            </div>
+            <div class="progress-line"><i style="width:${pct}%"></i></div>
+            <div class="hero-actions">
+              <button class="btn primary" data-go="${last ? '#/poem/'+last.poem.id : '#/poem/'+firstUnread.id}">${last ? '继续《'+esc(last.poem.title)+'》' : '从《'+esc(firstUnread.title)+'》开始'}</button>
+              <button class="btn" data-go="#/book/${b.id}">查看整册目录</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card side-card">
+        <h3>今日书案</h3>
+        <div class="task">
+          <div class="no">一</div>
+          <div><div class="tt">${last ? '接着上次，过一遍《'+esc(last.poem.title)+'》' : '挑一篇没读过的，先诵读'}</div>
+          <div class="dd">${last ? '上次学到：' + esc(last.poem.title) : '建议从第一单元开始'}</div></div>
+          <a href="${last ? '#/read/'+last.poem.id : '#/read/'+firstUnread.id}">去读</a>
+        </div>
+        <div class="task">
+          <div class="no">二</div>
+          <div><div class="tt">一句一句记，两句合看再默写</div><div class="dd">最后整篇呈现、整篇默写；旁边有全篇定位</div></div>
+          <a href="#/recite/${firstUnread.id}/line">去背</a>
+        </div>
+        <div class="task">
+          <div class="no">三</div>
+          <div><div class="tt">重点字词写义，重点句整句翻</div><div class="dd">先自己写，再对照参考</div></div>
+          <a href="#/words/${firstUnread.id}/word">去写</a>
+        </div>
+        <div class="task">
+          <div class="no">四</div>
+          <div><div class="tt">一页一页读，最后再做真题</div><div class="dd">故事每页一段配画，真题一页一题</div></div>
+          <a href="${firstUnread.exam ? '#/exam/'+firstUnread.id : '#/understand/'+firstUnread.id}">去做</a>
+        </div>
+        <div class="hair" style="margin-top:14px"></div>
+        <div style="font-size:11px;color:var(--ink3);margin-top:12px;letter-spacing:.04em">${today.getFullYear()} 年 ${today.getMonth()+1} 月 ${today.getDate()} 日 · 宜诵读</div>
+      </section>
+    </div>
+
+    <div class="eyebrow" style="margin-top:36px">一篇五关</div>
+    <div class="gates-grid">
+      <button class="gate" data-go="#/read/${firstUnread.id}"><div class="gn">一</div><h4>诵读</h4><p>一句一张卡，点喇叭听读，重点词着色，译文在下面</p><div class="gs">先听顺，再谈背</div></button>
+      <button class="gate" data-go="#/recite/${firstUnread.id}/line"><div class="gn">二</div><h4>背诵</h4><p>一句一句 → 两句合看 → 遮住默写；最后整篇呈现、整篇默写</p><div class="gs">旁边有全篇定位</div></button>
+      <button class="gate" data-go="#/words/${firstUnread.id}/word"><div class="gn">三</div><h4>字句</h4><p>重点字词写释义，重点句整句翻译；写完再对照</p><div class="gs">把考点落到字句</div></button>
+      <button class="gate" data-go="#/understand/${firstUnread.id}"><div class="gn">四</div><h4>理解</h4><p>一页一页翻：故事每页一段配画，再走情感转折与手法</p><div class="gs">先感受到，再理解</div></button>
+      <button class="gate" data-go="${firstUnread.exam ? '#/exam/'+firstUnread.id : '#/quiz/'+firstUnread.id}"><div class="gn">五</div><h4>真题</h4><p>课内外对比原题，一页一题，按原卷题干与参考答案</p><div class="gs">看看高考怎么问</div></button>
+    </div>
+
+    <div class="eyebrow" style="margin-top:38px">本册进路</div>
+    <div class="card" style="padding:18px 22px;margin-top:12px">
+      ${ready.slice(0,4).map((p,i) => `<div class="poem-row" data-go="#/poem/${p.id}" style="cursor:pointer">
+        <div class="poem-no">${pad(i+1)}</div>
+        <div class="poem-main"><div class="poem-title">${esc(p.title)}<small>${esc(p.author)}</small></div>
+        <div class="poem-author">${esc(p.dynasty)} · ${esc(p.genre)} · ${esc(p.tag||'')}</div></div>
+        <div class="poem-side">${dotsHtml(p.id)}<span class="poem-state ${mastered(p.id)?'ready':''}">${statusText(p.id)}</span><span class="arrow">›</span></div>
+      </div>`).join('')}
+      <div style="text-align:center;margin-top:12px"><a href="#/book/${b.id}" style="font-size:11.5px;color:var(--seal);letter-spacing:.06em">查看全部 ${b.poems.length} 篇 ›</a></div>
+    </div>
+  </div>`;
+  bindGo();
+}
+
+function bindGo(){
+  $$('[data-go]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); go(el.dataset.go); }));
+}
+
+/* ================= 书库 ================= */
+function viewLibrary(){
+  renderSidebar('library');
+  topbar('<span>卷目</span><span class="sep">·</span><b>教材书库</b>');
+  const cur = bookById(S.bookId) || DATA.books[0];
+  $('#view').innerHTML = `<div class="wrap rise">
+    <div class="eyebrow">教材书库</div>
+    <h1 class="page-title">按书上，一篇一篇过</h1>
+    <div class="sub">目录按统编版教材分册编排。选一本正在学的，五关进度只跟这本书绑定。</div>
+    <div class="book-grid">
+      ${DATA.books.map(b => {
+        const ready = readyPoemsOf(b);
+        const done = ready.filter(p => mastered(p.id)).length;
+        return `<div class="card book-card" data-go="#/book/${b.id}">
+          <div class="book-cover"><span>${esc(b.short)}</span><i>语</i></div>
+          <div class="book-meta">
+            <h3>${esc(b.name)}</h3>
+            <div class="bg">${esc(b.grade)} · ${esc(b.press)}</div>
+            <p>古诗文 ${b.poems.length} 篇，已精编 ${ready.length} 篇</p>
+            <div class="cnt"><span class="tag seal">${done} / ${ready.length} 已掌握</span><span class="tag">${b.units.length} 个单元</span></div>
+          </div>
+        </div>`;
+      }).join('')}
+      ${DATA.upcomingBooks.map(b => `<div class="card book-card disabled">
+        <div class="book-cover" style="opacity:.7"><span>${esc(b.name.replace(' ',''))}</span><i>语</i></div>
+        <div class="book-meta">
+          <h3 style="font-size:17px">${esc(b.name)}</h3>
+          <div class="bg">${esc(b.grade)} · 统编版</div>
+          <p>${esc(b.note)}</p>
+          <div class="cnt"><span class="tag">内容筹备中</span></div>
+        </div>
+        <div class="badge-soon">待录入</div>
+      </div>`).join('')}
+    </div>
+    <div class="set-note" style="margin-top:26px">说明：雏形版先把《选择性必修 下册》做通。其余四册的目录与背诵篇目已排好，内容按同一套五关结构陆续补入。</div>
+  </div>`;
+  bindGo();
+}
+
+/* ================= 分册目录 ================= */
+function viewBook(bookId){
+  renderSidebar('library');
+  const b = bookById(bookId);
+  if(!b) return viewLibrary();
+  S.bookId = b.id; save();
+  topbar(`<a href="#/library" style="color:var(--ink3)">卷目</a><span class="sep">·</span><b>${esc(b.name)}</b>`);
+  const ready = readyPoemsOf(b);
+  const done = ready.filter(p => mastered(p.id)).length;
+  let no = 0;
+  $('#view').innerHTML = `<div class="wrap rise">
+    <div class="eyebrow">${esc(b.grade)} · ${esc(b.press)}</div>
+    <h1 class="page-title">${esc(b.name)}</h1>
+    <div class="sub">共 ${b.poems.length} 篇古诗文（不含现代文单元）。<b style="color:var(--seal);font-weight:500">${ready.length}</b> 篇已精编可直接学，其余篇目已列目录、标注“待录入”。已掌握 <b style="color:var(--jade);font-weight:500">${done}</b> 篇。</div>
+
+    ${b.units.map(u => {
+      const ps = b.poems.filter(p => p.unit === u.id);
+      if(!ps.length) return '';
+      return `<div class="unit-block">
+        <div class="unit-head"><h3>${esc(u.name)}</h3><span>${esc(u.sub)}</span><em>${ps.length} 篇 · 已精编 ${ps.filter(p=>p.ready).length} 篇</em></div>
+        ${ps.map(p => {
+          no++;
+          return `<div class="poem-row ${p.ready?'':'dim'}" data-go="${p.ready?'#/poem/'+p.id:''}">
+            <div class="poem-no">${pad(no)}</div>
+            <div class="poem-main">
+              <div class="poem-title">${esc(p.title)}<small>${esc(p.author)} · ${esc(p.dynasty)}</small></div>
+              <div class="poem-author">${esc(p.genre)}${p.tag?' · '+esc(p.tag):''}</div>
+            </div>
+            <div class="poem-side">
+              <span class="tag ${p.req==='必背'?'seal':''}">${esc(p.req)}</span>
+              ${p.ready ? dotsHtml(p.id) + `<span class="poem-state ${mastered(p.id)?'ready':''}">${statusText(p.id)}</span><span class="arrow">›</span>` : `<span class="poem-state" style="width:auto">待录入</span>`}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }).join('')}
+
+    <div class="set-note" style="margin-top:30px">背诵标记说明：<b style="color:var(--seal)">必背</b> 对应课标推荐背诵篇目；<b>精读</b> 为教材精读篇目但未列入必背。具体以你所在学校的教学要求为准。</div>
+  </div>`;
+  bindGo();
+}
+
+/* ================= 单篇 ================= */
+function viewPoem(id){
+  renderSidebar('library');
+  const wrap = poemById(id);
+  if(!wrap) return viewLibrary();
+  const { poem:p, book:b } = wrap;
+  S.last = p.id; save();
+  topbar(`<a href="#/library" style="color:var(--ink3)">卷目</a><span class="sep">·</span><a href="#/book/${b.id}" style="color:var(--ink3)">${esc(b.short)}</a><span class="sep">·</span><b>${esc(p.title)}</b>`);
+
+  if(!p.ready){
+    $('#view').innerHTML = `<div class="wrap rise">
+      <div class="eyebrow">${esc(p.dynasty)} · ${esc(p.genre)}</div>
+      <h1 class="page-title">${esc(p.title)}</h1>
+      <div class="sub">${esc(p.author)}　·　${esc(p.req)}</div>
+      <div class="card empty" style="margin-top:26px">
+        <div class="big">待</div>
+        这篇的原文、直译、重点词和题目正在录入。<br>目前先做通了 9 篇，《${esc(p.title)}》排在后面的批次。
+      </div>
+      <div style="text-align:center;margin-top:18px"><a class="btn" href="#/book/${b.id}">回到目录</a></div>
+    </div>`;
+    return;
+  }
+
+  const pr = P(p.id); const r = pr.recite || {};
+  const line = r.line || {}, dict = r.dictation || {};
+  const lineScore = line.score != null ? Math.round(line.score) + '%' : '未练';
+  const dictScore = dict.score != null ? Math.round(dict.score) + '%' : '未练';
+  const examDone = (pr.exam && pr.exam.done) || (pr.quiz && pr.quiz.done);
+  const hasExam = Array.isArray(p.exam) && p.exam.length;
+  const wd = p.keyWords ? wordProgress(p) : { wordSeen:[], transSeen:[] };
+  const wordGateDone = p.keyWords ? wordsDone(p) : true;
+  const wordsStatus = wordGateDone ? '已过' : ((wd.wordSeen || []).length || (wd.transSeen || []).length ? '进行中' : '未开始');
+
+  $('#view').innerHTML = `<div class="wrap rise">
+    <div class="card poem-head">
+      <div class="inner">
+        <div class="eyebrow">${esc(p.dynasty)} · ${esc(p.genre)}${p.tag?' · '+esc(p.tag):''}</div>
+        <h1>${esc(p.title)}</h1>
+        <div class="by">${esc(p.author)}　·　${esc(b.name)}　·　${esc(p.req)}篇目</div>
+        <div class="intro">${esc(p.intro||'')}</div>
+        <div class="tags">${p.motifs?p.motifs.map(m=>{const mm=DATA.motifs.find(x=>x.id===m);return mm?`<a class="tag gold" href="#/motif/${mm.id}">母题 · ${esc(mm.name)}</a>`:''}).join(''):''}</div>
+      </div>
+    </div>
+
+    <div class="gates-grid five">
+      <div class="card gcard">
+        <div class="num">其一</div><h3>诵读</h3>
+        <p>一句一张卡，点喇叭听读，重点词着色</p>
+        <div class="status ${pr.read?'':'none'}">${pr.read?'已读':'未开始'}</div>
+        <div class="act"><button class="btn small ${pr.read?'':'primary'}" data-go="#/read/${p.id}">${pr.read?'再读一遍':'开始诵读'}</button></div>
+      </div>
+      <div class="card gcard">
+        <div class="num">其二</div><h3>背诵</h3>
+        <p>一句一句记，两句合看再默写；最后整篇呈现、整篇默写；另做理解性默写</p>
+        <div class="status ${(line.done||dict.done)?'':'none'}">背诵 ${lineScore}　默写 ${dictScore}</div>
+        <div class="act"><button class="btn small" data-go="#/recite/${p.id}/line">${line.done?'继续背':'开始背'}</button></div>
+      </div>
+      <div class="card gcard">
+        <div class="num">其三</div><h3>字句</h3>
+        <p>重点字词写释义，重点句整句翻译</p>
+        <div class="status ${wordGateDone?'':'none'}">${wordsStatus}　${(wd.wordSeen||[]).length}/${p.keyWords?p.keyWords.length:0} 词　${(wd.transSeen||[]).length}/${p.transIdx?p.transIdx.length:0} 句</div>
+        <div class="act"><button class="btn small" data-go="#/words/${p.id}/word">${wordGateDone?'再过一遍':'去写字句'}</button></div>
+      </div>
+      <div class="card gcard">
+        <div class="num">其四</div><h3>理解</h3>
+        <p>一页一页翻：故事配画、情感转折、手法落到句子</p>
+        <div class="status ${pr.theme&&pr.theme.done?'':'none'}">${pr.theme&&pr.theme.done?'已读':'未读'}</div>
+        <div class="act"><button class="btn small" data-go="#/understand/${p.id}">${pr.theme&&pr.theme.done?'再看一遍':'进入理解'}</button></div>
+      </div>
+      <div class="card gcard">
+        <div class="num">其五</div><h3>真题</h3>
+        <p>${hasExam?'课内外对比，一页一题，原卷题干与答案':'这一篇暂用基础检测替代'}</p>
+        <div class="status ${examDone?'':'none'}">${examDone?'已过':'未做'}</div>
+        <div class="act"><button class="btn small" data-go="${hasExam?'#/exam/'+p.id:'#/quiz/'+p.id}">${examDone?'再做一遍':(hasExam?'去做真题':'去做检测')}</button></div>
+      </div>
+    </div>
+
+    <div class="facts">
+      <div class="card fact-card">
+        <h4>名句</h4>
+        ${(p.theme.quotes||[]).map(x=>`<div class="quote-line">“${esc(x)}”</div>`).join('')||'<div class="sub">—</div>'}
+        <div class="hair" style="margin:14px 0"></div>
+        <h4>一句话主旨</h4>
+        <div class="sub" style="font-size:12.5px">${esc(p.theme.summary)}</div>
+      </div>
+      <div class="card fact-card">
+        <h4>这篇怎么考</h4>
+        <div class="sub" style="font-size:12px;line-height:2">${esc(p.theme.devices[0].k)}：${esc(String(p.theme.devices[0].v).split('。')[0])}。</div>
+        <div class="hair" style="margin:13px 0"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="tag seal">${esc(p.req)}</span><span class="tag">${p.units.length} 句群</span><span class="tag">${(p.dictation||[]).length} 道理解性默写</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  bindGo();
+}
+
+/* ================= 诵读 ================= */
+let WTip = null;
+function wordTipNode(){
+  if(!WTip) WTip = $('#wordTip');
+  return WTip;
+}
+function showWordTip(el, w){
+  const tip = wordTipNode();
+  if(!tip || !w) return;
+  tip.querySelector('.wt-k').textContent = w.k || '注释';
+  tip.querySelector('.wt-t').textContent = w.t;
+  tip.querySelector('.wt-g').textContent = w.g || '';
+  tip.classList.add('in');
+  tip.style.visibility = 'hidden';
+  tip.classList.remove('below');
+  const r = el.getBoundingClientRect();
+  const tw = tip.offsetWidth, th = tip.offsetHeight, pad = 12;
+  let left = r.left + r.width / 2 - tw / 2;
+  left = Math.max(pad, Math.min(left, window.innerWidth - tw - pad));
+  let top = r.top - th - 14, below = false;
+  if(top < 8){ top = r.bottom + 14; below = true; }
+  tip.classList.toggle('below', below);
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+  tip.style.setProperty('--ax', Math.max(14, Math.min(tw - 14, r.left + r.width / 2 - left)) + 'px');
+  tip.style.visibility = '';
+  tip.classList.add('on');
+}
+function hideWordTip(){
+  const tip = wordTipNode();
+  if(tip) tip.classList.remove('on');
+}
+function renderWordsHtml(poem, u, li){
+  const text = u.t || '';
+  const list = [];
+  (u.w || []).forEach((w, wi) => {
+    const idx = text.indexOf(w.t);
+    if(idx < 0){ console.warn('词未定位：', poem.id, u.t, w.t); return; }
+    list.push({ w, wi, idx, len:w.t.length });
+  });
+  let out = '', cursor = 0;
+  list.forEach(item => {
+    if(item.idx < cursor) return;
+    out += esc(text.slice(cursor, item.idx));
+    const w = item.w;
+    const cls = 'word kw' + (w.key ? ' key' : (['典故','活用','通假','句式'].includes(w.k) ? ' jade' : ''));
+    out += `<span class="${cls}" data-p="${poem.id}" data-l="${li}" data-w="${item.wi}">${esc(text.slice(item.idx, item.idx+item.len))}</span>`;
+    cursor = item.idx + item.len;
+  });
+  out += esc(text.slice(cursor));
+  return out;
+}
+
+/* ================= 诵读：一句一张卡 ================= */
+let RD = null;
+
+function toast(msg, kind){
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind === 'bad' ? ' bad' : '');
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); }, 1800);
+  setTimeout(() => { el.remove(); }, 2400);
+}
+
+function speakerSvg(){
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2v5.6h3.6L13 19V5L7.6 9.2H4z"/><path d="M16.2 8.2c1.7 1.7 1.7 5.9 0 7.6M18.8 5.6c3.2 3.2 3.2 9.6 0 12.8"/></svg>`;
+}
+
+function speakText(text, btn){
+  if(!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined'){
+    toast('当前环境不支持语音朗读', 'bad');
+    return;
+  }
+  try{
+    window.speechSynthesis.cancel();
+    if(btn) btn.classList.add('playing');
+    let fired = false;
+    const say = () => {
+      if(fired) return;
+      fired = true;
+      try{
+        const u = new SpeechSynthesisUtterance(String(text).replace(/[“”]/g, ''));
+        u.lang = 'zh-CN';
+        u.rate = 0.82;
+        u.pitch = 1;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const zh = voices.find(v => /zh[-_]?CN|Chinese|中文|普通话|Huihui|Xiaoxiao|Yaoyao|Kangkang/i.test((v.lang || '') + ' ' + (v.name || '')))
+                || voices.find(v => /zh/i.test(v.lang || ''));
+        if(zh) u.voice = zh;
+        if(btn){
+          u.onend = () => btn.classList.remove('playing');
+          u.onerror = () => { btn.classList.remove('playing'); toast('这一句朗读失败，请在系统里检查中文语音包', 'bad'); };
+        }
+        window.speechSynthesis.speak(u);
+      }catch(e){
+        toast('朗读失败：' + (e.message || '未知错误'), 'bad');
+        if(btn) btn.classList.remove('playing');
+      }
+    };
+    const voices = window.speechSynthesis.getVoices() || [];
+    if(voices.length){ say(); }
+    else{
+      const onVoices = () => { window.speechSynthesis.removeEventListener('voiceschanged', onVoices); say(); };
+      window.speechSynthesis.addEventListener('voiceschanged', onVoices);
+      setTimeout(() => { window.speechSynthesis.removeEventListener('voiceschanged', onVoices); say(); }, 1800);
+    }
+  }catch(e){
+    toast('朗读失败：' + (e.message || '未知错误'), 'bad');
+    if(btn) btn.classList.remove('playing');
+  }
+}
+
+function viewRead(id){
+  renderSidebar('library');
+  const wrap = poemById(id);
+  if(!wrap) return viewLibrary();
+  const { poem:p } = wrap;
+  S.last = p.id; save();
+  const pr = P(p.id);
+  if(!RD || RD.poemId !== p.id){
+    const start = Number.isInteger(pr.readAt) ? pr.readAt : 0;
+    RD = { poemId:p.id, i: Math.max(0, Math.min(start, p.units.length - 1)) };
+  }
+  topbar(`<a href="#/poem/${p.id}" style="color:var(--ink3)">${esc(p.title)}</a><span class="sep">·</span><b>诵读</b>`);
+  $('#view').innerHTML = `<div class="wrap rise reader-page">
+    <div class="eyebrow">其一 · 诵读</div>
+    <h1 class="page-title" style="font-size:24px">${esc(p.title)}<span style="font-size:12px;color:var(--ink3);margin-left:10px;letter-spacing:.1em">${esc(p.author)}</span></h1>
+    <div class="sub">一句一张卡。先听一遍，再看译文；带颜色的词点一下有注释。读完一句，再翻下一句。</div>
+    <div class="read-toolbar">
+      <div class="switch ${viewState.readTrans?'on':''}" id="swTrans"><i></i>显示译文</div>
+      <span class="rd-hint">${p.units.length} 句 · 预计 ${Math.max(2, Math.round(p.units.length * 0.6))} 分钟</span>
+      <div class="spacer"></div>
+      <button class="btn small" data-go="#/recite/${p.id}/line">读完，去背诵 ›</button>
+    </div>
+    <div class="reader-layout">
+      <div class="reader-main" id="readerArea"></div>
+      <aside id="readerRail"></aside>
+    </div>
+  </div>`;
+  renderReader(p);
+}
+
+function renderReader(p){
+  const area = $('#readerArea');
+  if(!area) return;
+  const pr = P(p.id);
+  const i = RD.i, total = p.units.length, u = p.units[i];
+  const dots = p.units.map((_, k) => `<button class="rdot ${k < i ? 'done' : k === i ? 'on' : ''}" data-j="${k}" title="第 ${k + 1} 句"></button>`).join('');
+  area.innerHTML = `<div class="reader-head">
+      <span class="idx">第 ${pad(i + 1)} / ${pad(total)} 句</span>
+      <div class="reader-bar"><i style="width:${Math.round((i + 1) / total * 100)}%"></i></div>
+      <span class="sc">${esc(p.title)}</span>
+    </div>
+    <div class="card reader-card">
+      <div class="reader-meta"><span>${esc(p.dynasty)} · ${esc(p.genre)}</span><span>${esc(p.author)}</span></div>
+      <div class="reader-text">${renderWordsHtml(p, u, i)}<button class="speaker" id="spkBtn" title="朗读这一句" aria-label="朗读这一句">${speakerSvg()}</button></div>
+      <div class="reader-tr ${viewState.readTrans ? '' : 'hide'}">${esc(u.tr)}</div>
+      ${u.pat ? `<div class="reader-pat">${esc(u.pat)}</div>` : ''}
+    </div>
+    <div class="reader-nav">
+      <button class="btn" id="prevBtn" ${i === 0 ? 'disabled' : ''}>‹ 上一句</button>
+      <div class="rdots">${dots}</div>
+      <button class="btn primary" id="nextBtn">${i === total - 1 ? '读完，去背诵 ›' : '下一句 ›'}</button>
+    </div>
+    <div class="reader-hint">点句中带颜色的词看注释；点喇叭听这一句。标点不用管，先把声音和意思对上。</div>`;
+
+  if($('#readerRail')) $('#readerRail').innerHTML = contextRailHtml(p, i, i + 1, `正在读：第 ${i + 1} 句 / 全篇 ${total} 句`);
+
+  $('#swTrans').addEventListener('click', () => {
+    viewState.readTrans = !viewState.readTrans;
+    $('#swTrans').classList.toggle('on', viewState.readTrans);
+    $('.reader-tr').classList.toggle('hide', !viewState.readTrans);
+  });
+
+  $$('#readerArea .word').forEach(el => {
+    const w = () => p.units[+el.dataset.l].w[+el.dataset.w];
+    el.setAttribute('tabindex', '0');
+    el.addEventListener('mouseenter', () => showWordTip(el, w()));
+    el.addEventListener('mouseleave', hideWordTip);
+    el.addEventListener('focus', () => showWordTip(el, w()));
+    el.addEventListener('blur', hideWordTip);
+    el.addEventListener('click', () => showWordTip(el, w()));
+  });
+  window.addEventListener('scroll', hideWordTip, {passive:true});
+
+  $('#spkBtn').onclick = () => speakText(u.t, $('#spkBtn'));
+
+  const jump = k => {
+    if(k < 0 || k >= total) return;
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    RD.i = k;
+    pr.readAt = k;
+    if(k === total - 1 && !pr.read){
+      pr.read = true;
+      toast('本篇诵读已读完');
+    }
+    save();
+    renderReader(p);
+  };
+  $('#prevBtn').onclick = () => jump(i - 1);
+  $('#nextBtn').onclick = () => {
+    if(i === total - 1){ pr.read = true; pr.readAt = i; save(); go('#/recite/' + p.id + '/line'); }
+    else jump(i + 1);
+  };
+  $$('#readerArea .rdot').forEach(b => b.onclick = () => jump(+b.dataset.j));
+
+  if(i === total - 1 && !pr.read){
+    pr.read = true; pr.readAt = i; save();
+    toast('本篇诵读已读完');
+  }
+}
+
+/* ================= 背诵：先看 → 遮住 → 默写 ================= */
+let RS = null;
+
+function paraRanges(p){
+  if(Array.isArray(p.paras) && p.paras.length) return p.paras;
+  return [[0, p.units.length]];
+}
+function paraOf(p, i){
+  const ranges = paraRanges(p);
+  for(let k = 0; k < ranges.length; k++){
+    if(i >= ranges[k][0] && i < ranges[k][1]) return k;
+  }
+  return ranges.length - 1;
+}
+function isParaEnd(p, i){
+  return paraRanges(p).some(r => i === r[1] - 1);
+}
+function paraLinesHtml(p, upto){
+  let out = '', last = -1;
+  for(let k = 0; k <= upto; k++){
+    const pi = paraOf(p, k);
+    if(pi !== last){ out += `<div class="para-mark">第 ${pi + 1} 段</div>`; last = pi; }
+    out += `<div class="para-line">${esc(p.units[k].t)}</div>`;
+  }
+  return out;
+}
+
+function initRS(p, mode){
+  if(mode === 'dictation'){
+    return { poemId:p.id, mode:'dictation', i:0, checked:false, result:null,
+      score:{hit:0,total:0}, items:(p.dictation || []).slice() };
+  }
+  return { poemId:p.id, mode:'line', pair:0, unitInPair:0, phase:'unitShow', checked:false, result:null,
+    score:{hit:0,total:0}, saved:false, ai:{} };
+}
+
+function diffChars(expected, actual){
+  const e = norm(expected), a = norm(actual);
+  const n = e.length, m = a.length;
+  const dp = Array.from({length:n+1}, () => new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--){
+    dp[i][j] = e[i]===a[j] ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
+  }
+  let i=0,j=0; const rows=[];
+  while(i<n && j<m){
+    if(e[i]===a[j]){ rows.push({ch:e[i], st:'ok'}); i++; j++; }
+    else if(dp[i+1][j] >= dp[i][j+1]){ rows.push({ch:e[i], st:'bad', got:a[j]}); i++; j++; }
+    else { rows.push({ch:e[i], st:'miss'}); i++; }
+  }
+  while(i<n){ rows.push({ch:e[i], st:'miss'}); i++; }
+  const extra = a.slice(j);
+  const bad = rows.filter(r=>r.st!=='ok');
+  const hit = rows.filter(r=>r.st==='ok').length;
+  return { rows, bad, extra, hit, total:n, acc: n ? hit/n : 0 };
+}
+
+function saveReciteScore(p, mode){
+  if(!RS || !RS.score.total) return;
+  const pct = Math.round(RS.score.hit / RS.score.total * 100);
+  const pr = P(p.id);
+  pr.recite[mode] = pr.recite[mode] || {};
+  pr.recite[mode].score = pct;
+  pr.recite[mode].best = Math.max(pr.recite[mode].best || 0, pct);
+  pr.recite[mode].done = true;
+  pr.recite[mode].at = Date.now();
+  RS.saved = true;
+  save();
+}
+
+function viewRecite(id, mode){
+  renderSidebar('library');
+  const wrap = poemById(id);
+  if(!wrap) return viewLibrary();
+  const { poem:p } = wrap;
+  S.last = p.id; save();
+  if(mode !== 'line' && mode !== 'dictation') mode = 'line';
+  if(!RS || RS.poemId !== p.id || RS.mode !== mode) RS = initRS(p, mode);
+
+  topbar(`<a href="#/poem/${p.id}" style="color:var(--ink3)">${esc(p.title)}</a><span class="sep">·</span><b>背诵</b>`);
+  const dictN = (p.dictation || []).length;
+  $('#view').innerHTML = `<div class="wrap rise">
+    <div class="eyebrow">其二 · 背诵</div>
+    <h1 class="page-title" style="font-size:24px">${esc(p.title)}<span style="font-size:12px;color:var(--ink3);margin-left:10px;letter-spacing:.1em">${esc(p.author)}</span></h1>
+    <div class="sub">先一句一句记；两句都记住了，合起来看一眼，再遮住默写；下一对；最后整篇呈现、整篇默写。默写页只给大致意思，不放整句译文。</div>
+    <div class="mode-tabs two">
+      <button data-mode="line" class="${mode==='line'?'on':''}"><b>逐句成对背</b><span>一句 → 两句合看 → 整篇</span></button>
+      <button data-mode="dictation" class="${mode==='dictation'?'on':''}"><b>理解性默写</b><span>高考情境题干 · 写名句</span></button>
+    </div>
+    <div class="recite-layout">
+      <div class="recite-main"><div id="reciteArea"></div></div>
+      <div id="contextRail"></div>
+    </div>
+  </div>`;
+  $$('.mode-tabs button').forEach(b => b.addEventListener('click', () => { RS = null; go('#/recite/'+p.id+'/'+b.dataset.mode); }));
+  renderReciteArea(p, mode);
+}
+
+function renderReciteArea(p, mode){
+  if(mode === 'dictation'){ reciteRail(p, 0, p.units.length, '理解性默写'); return renderDictation(p); }
+  return renderLineRecite(p);
+}
+
+function blockRanges(p){
+  if(Array.isArray(p.blocks) && p.blocks.length) return p.blocks;
+  if(Array.isArray(p.paras) && p.paras.length) return p.paras;
+  return [[0, p.units.length]];
+}
+function sentenceCount(t, poem, unitCount){
+  const g = (poem && poem.genre) || '';
+  if(/词|曲/.test(g)) return unitCount || 1;
+  if(/序|文|记|传|表|赋|疏/.test(g)) return (String(t).match(/[。！？；]/g) || []).length;
+  return (String(t).match(/[，。！？；]/g) || []).length;
+}
+function keyWordItems(p){
+  const all = p.units.flatMap(u => (u.w || []).map(w => ({ w, u })));
+  return (p.keyWords || []).map(t => {
+    const hit = all.find(x => x.w.t === t);
+    return hit ? { t:hit.w.t, g:hit.w.g, k:hit.w.k || '重点词', sentence:hit.u.t } : null;
+  }).filter(Boolean);
+}
+function transItems(p){
+  return (p.transIdx || []).map(i => p.units[i]).filter(Boolean);
+}
+
+function pairRanges(p){
+  const out = [];
+  for(let i = 0; i < p.units.length; i += 2) out.push([i, Math.min(i + 2, p.units.length)]);
+  return out;
+}
+function shortCue(u){
+  const s = String(u.tr || u.t || '').split(/[，。；]/)[0].trim();
+  return s.length > 12 ? s.slice(0, 12) + '…' : s;
+}
+function sectionOfUnit(p, u){
+  const probe = norm(u.t).slice(0, 6);
+  const st = (p.theme && p.theme.structure || []).find(s => {
+    const src = norm((s.q || '') + (s.v || ''));
+    return probe && src.includes(probe);
+  });
+  if(!st) return null;
+  const tail = String(st.v || '').replace(/“[^”]*”/g, '').replace(/\*\*/g, '').replace(/[“”]/g, '').replace(/^[，。；：、\s]+/, '').trim();
+  return { k: st.k || '', v: tail.replace(/[。；]+$/, '').slice(0, 24) };
+}
+function pairCue(p, a, b){
+  const hints = p.units.slice(a, b).map((u, i) => {
+    const sec = sectionOfUnit(p, u);
+    if(sec) return `${i + 1}. ${sec.k}${sec.v ? '：' + sec.v : ''}`;
+    return `${i + 1}. ${shortCue(u)}`;
+  }).join('；');
+  return `这一组写什么：${hints}。只给大意，不放整句译文。`;
+}
+function sectionLabel(p, i){
+  const rs = blockRanges(p);
+  const k = rs.findIndex(r => i >= r[0] && i < r[1]);
+  return k >= 0 ? `第 ${k + 1} 段` : '全篇';
+}
+function wordTagsHtml(u){
+  const ws = (u.w || []).slice(0, 7);
+  if(!ws.length) return '';
+  return `<div class="word-tags"><span class="wt-label">句中重点词 · 已自动展开</span>${ws.map(w => `<span class="word-tag"><b>${esc(w.t)}</b><em>${esc(w.g)}</em></span>`).join('')}</div>`;
+}
+function structQuote(s){
+  if(!s) return '';
+  if(s.q) return String(s.q).replace(/[“”"]/g, '').split('……')[0].trim();
+  const m = String(s.v || '').match(/[“"]([^”"]+)[”"]/);
+  return m ? m[1].replace(/…….*$/, '').trim() : '';
+}
+function quoteUnitIndex(p, q){
+  const s = norm(String(q || '').replace(/[“”"']/g, ''));
+  if(!s) return -1;
+  const probe = s.slice(0, Math.min(10, s.length));
+  return p.units.findIndex(u => norm(u.t).includes(probe));
+}
+function contextRailHtml(p, a, b, legend){
+  const lines = p.units.map((u, i) => {
+    const on = i >= a && i < b;
+    const past = i < a;
+    return `<div class="ctx-line ${on ? 'on' : (past ? 'past' : '')}" data-ctx="${i}">${esc(u.t)}</div>`;
+  }).join('');
+  return `<aside class="context-rail">
+    <div class="ctx-head"><b>全篇</b><span>${p.units.length} 句 · ${p.units.length ? norm(p.units.map(x => x.t).join('')).length : 0} 字</span></div>
+    <div class="ctx-body">${lines}</div>
+    <div class="ctx-legend"><b>${legend || '当前位置'}</b><br>深色为当前要背的句子，浅色是已过或还没到的部分。</div>
+  </aside>`;
+}
+function reciteRail(p, a, b, legend){
+  const rail = $('#contextRail');
+  if(rail) rail.innerHTML = contextRailHtml(p, a, b, legend);
+}
+
+function renderLineRecite(p){
+  const area = $('#reciteArea');
+  if(!area) return;
+  const pairs = pairRanges(p);
+  const totalPairs = pairs.length;
+  if(RS.phase === 'done' || RS.pair >= totalPairs) return renderLineResult(p);
+
+  const [a, b] = pairs[RS.pair];
+  const text = p.units.slice(a, b).map(x => x.t).join('');
+  const lastPair = RS.pair + 1 >= totalPairs;
+  const phase = RS.phase;
+  const whole = phase.indexOf('whole') === 0;
+  const pct = whole ? 100 : Math.round((RS.pair + (phase === 'unitShow' ? (RS.unitInPair ? .35 : 0) : .65)) / Math.max(1, totalPairs) * 100);
+  const head = `<div class="recite-head">
+    <span class="idx">${whole ? (phase === 'wholeShow' ? '整篇呈现' : '整篇默写') : (phase === 'unitShow' ? `第 ${pad(a + RS.unitInPair + 1)} / ${pad(p.units.length)} 句` : `第 ${pad(a + 1)}–${pad(b)} / ${pad(p.units.length)} 句`)}</span>
+    <div class="bar"><i style="width:${Math.min(100, pct)}%"></i></div>
+    <span class="sc">${whole ? `全篇 ${p.units.length} 句` : `${sectionLabel(p, a)} · ${b - a} 句`} · 累计命中 ${RS.score.hit} 字</span>
+  </div>`;
+
+  if(phase === 'unitShow'){
+    const ui = a + RS.unitInPair;
+    const u = p.units[ui];
+    const lastUnit = ui >= b - 1;
+    reciteRail(p, ui, ui + 1, `正在记：第 ${ui + 1} 句 / 全篇 ${p.units.length} 句`);
+    area.innerHTML = head + `<div class="card recite-card unit-card">
+      <div class="rc-label">先一句一句记 · 第 ${ui + 1} 句</div>
+      ${wordTagsHtml(u)}
+      <div class="unit-big">${esc(u.t)}</div>
+      <div class="unit-tr">${esc(u.tr)}</div>
+      ${u.pat ? `<div class="unit-pat">${esc(u.pat)}</div>` : ''}
+      <div class="rc-actions"><button class="btn primary" id="nextUnit">${lastUnit ? (b - a > 1 ? '这一句记住了，两句合看 ›' : '这一句记住了，遮住默写 ›') : '记住了，下一句 ›'}</button></div>
+      <div class="rc-tip">重点词已经自动列在上方，不用再点右下角的小框。下一步两句并排出现，只让你看一眼；默写时不会再放出整句译文。</div>
+    </div>`;
+    $('#nextUnit').onclick = () => {
+      if(!lastUnit){ RS.unitInPair++; renderLineRecite(p); }
+      else if(b - a > 1){ RS.phase = 'pairShow'; renderLineRecite(p); }
+      else { RS.phase = 'pairType'; renderLineRecite(p); }
+    };
+    return;
+  }
+
+  if(phase === 'pairShow'){
+    reciteRail(p, a, b, `正在合看：第 ${a + 1}–${b} 句`);
+    const rows = p.units.slice(a, b).map(u => `<div class="pair-line"><b>${esc(u.t)}</b></div>`).join('');
+    area.innerHTML = head + `<div class="card recite-card pair-stage">
+      <div class="rc-label">这两句都记住了 · 合起来看一眼</div>
+      <div class="pair-lines">${rows}</div>
+      <div class="rc-tip" style="margin-top:14px">看的是两句之间的接缝：上一句怎么收，下一句怎么起。看完就遮住，只凭大致意思默写。</div>
+      <div class="rc-actions"><button class="btn primary" id="hidePair">遮住，默写这两句 ›</button></div>
+    </div>`;
+    $('#hidePair').onclick = () => { RS.phase = 'pairType'; renderLineRecite(p); };
+    return;
+  }
+
+  if(phase === 'pairType'){
+    reciteRail(p, a, b, `正在默写：第 ${a + 1}–${b} 句`);
+    area.innerHTML = head + `<div class="card recite-card pair-stage big-answer">
+      <div class="rc-label">遮住了 · 默写这 ${b - a} 句</div>
+      <div class="pair-cue"><div class="cue-label">只给大致意思</div><div class="cue-text">${esc(pairCue(p, a, b))}</div></div>
+      <div class="answer-zone">
+        <textarea id="pairAns" rows="${Math.min(9, Math.max(4, Math.ceil(norm(text).length / 24)))}" placeholder="从这一组的第一句开始写……"></textarea>
+        <div class="answer-tip">只给内容提示，不放整句译文 · 标点、空格不计 · 错字会逐字标出</div>
+      </div>
+      <div class="quiz-foot"><span class="sp"></span>
+        <button class="btn" id="hintPair">提示首句前两字</button>
+        <button class="btn primary" id="submitPair">交卷，逐字对照</button>
+      </div>
+    </div>`;
+    const inp = $('#pairAns'); inp.focus();
+    const submit = () => {
+      const d = diffChars(text, inp.value);
+      RS.result = Object.assign({raw:inp.value}, d);
+      RS.score.total += d.total; RS.score.hit += d.hit;
+      d.bad.forEach(x => addWrong({ poemId:p.id, type:'字', expected:x.ch, actual:x.st==='miss'?'（漏写）':(x.got||'（错字）'), label:`第${a + 1}–${b}句默写` }));
+      RS.phase = 'pairCheck';
+      renderLineRecite(p);
+    };
+    inp.addEventListener('keydown', ev => { if(ev.key === 'Enter' && ev.ctrlKey){ ev.preventDefault(); submit(); } });
+    $('#submitPair').onclick = submit;
+    $('#hintPair').onclick = () => { inp.value = p.units[a].t.slice(0, 2); inp.focus(); };
+    return;
+  }
+
+  if(phase === 'pairCheck'){
+    reciteRail(p, a, b, `刚写完：第 ${a + 1}–${b} 句`);
+    area.innerHTML = head + `<div class="card recite-card pair-stage">
+      <div class="rc-label">这一组合上了</div>
+      ${renderJudge(RS.result, text, '')}
+      <div class="rc-actions"><button class="btn primary" id="nextPair">${lastPair ? '整篇合起来看 ›' : '下一组 ›'}</button></div>
+    </div>`;
+    $('#nextPair').onclick = () => {
+      if(lastPair){ RS.phase = 'wholeShow'; renderLineRecite(p); }
+      else { RS.pair++; RS.unitInPair = 0; RS.phase = 'unitShow'; renderLineRecite(p); }
+    };
+    return;
+  }
+
+  if(phase === 'wholeShow'){
+    const full = p.units.map(u => `<div>${esc(u.t)}</div>`).join('');
+    reciteRail(p, 0, p.units.length, `整篇：${p.units.length} 句`);
+    area.innerHTML = head + `<div class="card recite-card whole-stage">
+      <div class="rc-label">最后一步 · 整篇呈现</div>
+      <div class="whole-lines">${full}</div>
+      <div class="whole-cue">从头到尾看一遍，注意每一段怎么接、每一句怎么收。看完遮住，默写整篇。</div>
+      <div class="rc-actions"><button class="btn primary" id="hideWhole">遮住，默写整篇 ›</button></div>
+    </div>`;
+    $('#hideWhole').onclick = () => { RS.phase = 'wholeType'; renderLineRecite(p); };
+    return;
+  }
+
+  if(phase === 'wholeType'){
+    const wholeText = p.units.map(x => x.t).join('');
+    reciteRail(p, 0, p.units.length, `整篇默写：${p.units.length} 句`);
+    area.innerHTML = head + `<div class="card recite-card whole-stage big-answer">
+      <div class="rc-label">整篇遮住了 · 从头默写</div>
+      <div class="pair-cue"><div class="cue-label">只给大致范围</div><div class="cue-text">全篇 ${p.units.length} 句：从“${esc(p.units[0].t.slice(0, 5))}…”写到“${esc(p.units[p.units.length - 1].t.slice(-5))}”。先写骨架，再补字。</div></div>
+      <div class="answer-zone">
+        <textarea id="wholeAns" rows="12" placeholder="从第一句开始，默写整篇……"></textarea>
+        <div class="answer-tip">标点、空格不计 · 错字会逐字标出 · Ctrl+Enter 交卷</div>
+      </div>
+      <div class="quiz-foot"><span class="sp"></span>
+        <button class="btn" id="hintWhole">提示首句前四字</button>
+        <button class="btn primary" id="submitWhole">交卷，整篇对照</button>
+      </div>
+    </div>`;
+    const inp = $('#wholeAns'); inp.focus();
+    const submit = () => {
+      const d = diffChars(wholeText, inp.value);
+      RS.result = Object.assign({raw:inp.value}, d);
+      RS.score.total += d.total; RS.score.hit += d.hit;
+      d.bad.forEach(x => addWrong({ poemId:p.id, type:'字', expected:x.ch, actual:x.st==='miss'?'（漏写）':(x.got||'（错字）'), label:'整篇默写' }));
+      RS.phase = 'wholeCheck';
+      renderLineRecite(p);
+    };
+    inp.addEventListener('keydown', ev => { if(ev.key === 'Enter' && ev.ctrlKey){ ev.preventDefault(); submit(); } });
+    $('#submitWhole').onclick = submit;
+    $('#hintWhole').onclick = () => { inp.value = p.units[0].t.slice(0, 4); inp.focus(); };
+    return;
+  }
+
+  if(phase === 'wholeCheck'){
+    reciteRail(p, 0, p.units.length, '整篇写完');
+    area.innerHTML = head + `<div class="card recite-card whole-stage">
+      <div class="rc-label">整篇写完了</div>
+      ${renderJudge(RS.result, p.units.map(x => x.t).join(''), '')}
+      <div class="rc-actions"><button class="btn primary" id="finishWhole">完成整篇背诵 ›</button></div>
+    </div>`;
+    $('#finishWhole').onclick = () => { RS.phase = 'done'; renderLineResult(p); };
+    return;
+  }
+}
+
+function renderLineResult(p){
+  const area = $('#reciteArea');
+  if(!area) return;
+  if(!RS.saved) saveReciteScore(p, 'line');
+  const pct = RS.score.total ? Math.round(RS.score.hit / RS.score.total * 100) : 0;
+  const wrongs = S.wrong.filter(w => w.poemId === p.id && w.type === '字').slice(0, 12);
+  area.innerHTML = `<div class="card result-card rise">
+    <div class="big">${pct}<small>分</small></div>
+    <h3>逐句成对 + 整篇背完</h3>
+    <p>整个过程累计命中 ${RS.score.hit} / ${RS.score.total} 个字。${pct >= 90 ? '已经很稳。' : pct >= 70 ? '骨架记住了，个别字要盯住。' : '先把错字抄三遍，再回来走一遍流程。'}</p>
+    ${wrongs.length ? `<div class="wrongchars">${wrongs.map(w => `<span>${esc(w.expected || '')}</span>`).join('')}</div><p style="font-size:10.5px;margin-top:8px">这些字已进错题本</p>` : ''}
+    <div class="acts">
+      <button class="btn primary" data-go="#/recite/${p.id}/dictation">去做理解性默写 ›</button>
+      <button class="btn" data-go="#/words/${p.id}/word">去写字词句 ›</button>
+      <button class="btn" data-go="#/understand/${p.id}">去理解这篇</button>
+      <button class="btn" id="againLine">再走一遍流程</button>
+      <button class="btn" data-go="#/poem/${p.id}">回本篇</button>
+    </div>
+  </div>`;
+  $('#againLine').onclick = () => { RS = initRS(p, 'line'); renderLineRecite(p); };
+  bindGo();
+}
+
+function renderDictation(p){
+  const area = $('#reciteArea');
+  if(!area) return;
+  const items = RS.items || [];
+  if(!items.length){
+    area.innerHTML = `<div class="card empty"><div class="big">待</div>这一篇的理解性默写题还在整理。<br>先去走“逐句成对背”，把原文记熟。</div>`;
+    return;
+  }
+  if(RS.i >= items.length){
+    if(!RS.saved) saveReciteScore(p, 'dictation');
+    const pct = RS.score.total ? Math.round(RS.score.hit / RS.score.total * 100) : 0;
+    area.innerHTML = `<div class="card result-card rise">
+      <div class="big">${pct}<small>分</small></div>
+      <h3>理解性默写完成</h3>
+      <p>共 ${items.length} 题，累计命中 ${RS.score.hit} / ${RS.score.total} 个字。高考默写不只要背得出，还要在题干里认出是哪一句。</p>
+      <div class="acts">
+        <button class="btn primary" id="againDict">再做一遍</button>
+        <button class="btn" data-go="#/words/${p.id}/word">去写字词句 ›</button>
+        <button class="btn" data-go="#/understand/${p.id}">去理解这篇</button>
+        <button class="btn" data-go="#/poem/${p.id}">回本篇</button>
+      </div>
+    </div>`;
+    $('#againDict').onclick = () => { RS = initRS(p, 'dictation'); renderDictation(p); };
+    bindGo();
+    return;
+  }
+  const it = items[RS.i];
+  const head = `<div class="recite-head">
+    <span class="idx">${pad(RS.i + 1)} / ${pad(items.length)}</span>
+    <div class="bar"><i style="width:${Math.round(RS.i / items.length * 100)}%"></i></div>
+    <span class="sc">理解性默写 · 高考题型</span>
+  </div>`;
+  area.innerHTML = head + `<div class="card recite-card">
+    <div class="rc-label">读题干，写出对应的句子</div>
+    <div class="dict-q">${esc(it.q).replace(/____/g, '<span class="dict-blank">____</span>')}</div>
+    <div class="answer-zone">
+      <textarea id="dictAns2" rows="3" placeholder="写出完整的两句，标点可不写" ${RS.checked ? 'disabled' : ''}>${RS.checked && RS.result ? esc(RS.result.raw) : ''}</textarea>
+      <div class="answer-tip">标点不计；按字比对，错一个字都会标出来。</div>
+    </div>
+    ${RS.checked ? renderJudge(RS.result, it.a, '') : ''}
+    ${RS.checked ? `<div class="dict-answer"><b>答案</b>　${esc(it.a)}</div>` : ''}
+    <div class="quiz-foot"><span class="sp"></span>
+      ${RS.checked ? `<button class="btn primary" id="nextDict">${RS.i + 1 >= items.length ? '看结果' : '下一题'} ›</button>` : `<button class="btn primary" id="submitDict2">提交</button>`}
+    </div>
+  </div>`;
+  if(!RS.checked){
+    const inp = $('#dictAns2'); inp.focus();
+    $('#submitDict2').onclick = () => {
+      const raw = inp.value;
+      const d = diffChars(it.a, raw);
+      RS.result = Object.assign({raw}, d);
+      RS.score.total += d.total; RS.score.hit += d.hit;
+      d.bad.forEach(x => addWrong({ poemId:p.id, type:'字', expected:x.ch, actual:x.st==='miss'?'（漏写）':(x.got||'（错字）'), label:'理解性默写第'+(RS.i+1)+'题' }));
+      RS.checked = true; renderDictation(p);
+    };
+  } else {
+    $('#nextDict').onclick = () => { RS.i++; RS.checked = false; RS.result = null; renderDictation(p); };
+  }
+}
+
+function renderJudge(res, expected, trans){
+  if(!res) return '';
+  const ok = res.bad.length === 0 && res.extra.length === 0;
+  const marks = res.rows.map(r => {
+    if(r.st === 'ok') return `<span class="ok">${esc(r.ch)}</span>`;
+    if(r.st === 'bad') return `<span class="bad" title="你写的是：${esc(r.got||'')}">${esc(r.ch)}</span>`;
+    return `<span class="bad">${esc(r.ch)}</span>`;
+  }).join('');
+  return `<div class="judge ${ok?'ok':'bad'}">
+    <div class="jt">${ok?'对':'有出入'}　命中率 ${Math.round(res.acc*100)}%（${res.hit}/${res.total} 字）</div>
+    <div class="char-diff">${marks}${res.extra.length?`<span class="extra">${esc(res.extra)}</span>`:''}</div>
+    <div class="exp"><b>原文</b>　${esc(expected)}${trans?`<br><b>译文</b>　${esc(trans)}`:''}</div>
+  </div>`;
+}
+
+/* ================= 理解 / 鉴赏题 ================= */
+let QS = null;
+
+function viewQuiz(id, scope){
+  renderSidebar('library');
+  const wrap = poemById(id);
+  if(!wrap) return viewLibrary();
+  const { poem:p } = wrap;
+  S.last = p.id; save();
+  const items = p.quiz.filter(q => scope === 'theme' ? q.type === '鉴赏' : q.type !== '鉴赏');
+  if(!QS || QS.poemId !== p.id || QS.scope !== scope){
+    QS = { poemId:p.id, scope, i:0, right:0, total:items.length, sel:null, checked:false, items };
+  }
+  topbar(`<a href="#/poem/${p.id}" style="color:var(--ink3)">${esc(p.title)}</a><span class="sep">·</span><b>${scope==='theme'?'鉴赏检测':'理解'}</b>`);
+  $('#view').innerHTML = `<div class="wrap rise"><div class="quiz-wrap" id="quizArea"></div></div>`;
+  renderQuizArea(p, scope);
+}
+
+function renderQuizArea(p, scope){
+  const area = $('#quizArea');
+  const total = QS.items.length;
+  if(total === 0){ area.innerHTML = '<div class="empty"><div class="big">空</div>这一篇暂无此类题目。</div>'; return; }
+  if(QS.i >= total){
+    const pct = Math.round(QS.right / total * 100);
+    const key = scope === 'theme' ? 'theme' : 'quiz';
+    const pr = P(p.id);
+    pr[key] = {done:true, right:QS.right, total, at:Date.now(), pct};
+    save();
+    area.innerHTML = `<div class="card result-card rise">
+      <div class="big">${pct}<small>分</small></div>
+      <h3>${scope==='theme'?'鉴赏检测完成':'理解题完成'}</h3>
+      <p>答对 ${QS.right} / ${total} 题。${pct>=80?'达到“掌握”线。':'低于 80 分，错题已记下，回头再来一遍。'}</p>
+      <div class="acts">
+        <button class="btn primary" id="again">再做一遍</button>
+        <button class="btn" data-go="#/theme/${p.id}">看鉴赏卡</button>
+        <button class="btn" data-go="#/poem/${p.id}">回本篇</button>
+      </div>
+    </div>`;
+    $('#again').onclick = () => { QS = {poemId:p.id, scope, i:0, right:0, total, sel:null, checked:false, items:QS.items}; renderQuizArea(p, scope); };
+    bindGo();
+    return;
+  }
+  const q = QS.items[QS.i];
+  const opts = q.opts.map((o,oi) => {
+    let cls = 'opt';
+    if(QS.checked){
+      if(oi === q.a) cls += ' right';
+      else if(oi === QS.sel) cls += ' wrong';
+    } else if(oi === QS.sel) cls += ' sel';
+    return `<button class="${cls}" data-opt="${oi}" ${QS.checked?'disabled':''}><span class="k">${'ABCD'[oi]}</span><span>${esc(o)}</span></button>`;
+  }).join('');
+  area.innerHTML = `<div class="recite-head">
+      <span class="idx">${pad(QS.i+1)} / ${pad(total)}</span>
+      <div class="bar"><i style="width:${Math.round(QS.i/total*100)}%"></i></div>
+      <span class="sc">已答对 ${QS.right} 题</span>
+    </div>
+    <div class="card" style="padding:24px 26px">
+      <div class="quiz-type">${esc(q.type)}</div>
+      <div class="quiz-q">${esc(q.q)}</div>
+      <div class="opts" id="opts">${opts}</div>
+      ${QS.checked?`<div class="exp-box ${QS.sel===q.a?'':'bad'}">
+        <div class="et">${QS.sel===q.a?'答对':'答错'}</div>
+        <p>${esc(q.exp||'')}</p>
+        ${q.points?`<div class="points">${q.points.map(x=>`<span>采分点：${esc(x)}</span>`).join('')}</div>`:''}
+      </div>`:''}
+      <div class="quiz-foot"><span class="sp"></span>
+        ${QS.checked?`<button class="btn primary" id="nextQ">${QS.i+1>=total?'看结果':'下一题'} ›</button>`:`<button class="btn primary" id="submitQ" ${QS.sel===null?'disabled':''}>提交</button>`}
+      </div>
+    </div>`;
+  $$('#opts .opt').forEach(b => b.addEventListener('click', () => {
+    if(QS.checked) return;
+    QS.sel = +b.dataset.opt;
+    $$('#opts .opt').forEach(x => x.classList.toggle('sel', +x.dataset.opt === QS.sel));
+    $('#submitQ').disabled = false;
+  }));
+  if(!QS.checked){
+    $('#submitQ').onclick = () => {
+      QS.checked = true;
+      const correct = QS.sel === q.a;
+      if(correct) QS.right++;
+      else addWrong({poemId:p.id, type:'题', label:q.q, expected:q.opts[q.a], actual:q.opts[QS.sel], exp:q.exp, qid:q.id});
+      save(); renderQuizArea(p, scope);
+    };
+  } else {
+    $('#nextQ').onclick = () => { QS.i++; QS.sel = null; QS.checked = false; renderQuizArea(p, scope); };
+  }
+}
+
+/* ================= 字句：重点字词 + 重点句翻译 ================= */
+let WD = null;
+
+function wordProgress(p){
+  const pr = P(p.id);
+  if(!pr.words) pr.words = {};
+  if(!Array.isArray(pr.words.wordSeen)) pr.words.wordSeen = [];
+  if(!Array.isArray(pr.words.transSeen)) pr.words.transSeen = [];
+  return pr.words;
+}
+function wordsDone(p){
+  const wp = wordProgress(p);
+  const wN = keyWordItems(p).length, tN = transItems(p).length;
+  return wN > 0 && tN > 0 && wp.wordSeen.length >= wN && wp.transSeen.length >= tN;
+}
+function refreshWordsDone(p){
+  const wp = wordProgress(p);
+  wp.done = wordsDone(p);
+  if(wp.done && !wp.at) wp.at = Date.now();
+  save();
+}
+
+function viewWords(id, mode){
+  renderSidebar('library');
+  const wrap = poemById(id);
+  if(!wrap) return viewLibrary();
+  const { poem:p } = wrap;
+  S.last = p.id; save();
+  if(mode !== 'word' && mode !== 'trans') mode = 'word';
+  if(!WD || WD.poemId !== p.id || WD.mode !== mode) WD = { poemId:p.id, mode, page:0, answers:{}, aiWord:{}, aiTrans:{} };
+  wordProgress(p);
+
+  topbar(`<a href="#/poem/${p.id}" style="color:var(--ink3)">${esc(p.title)}</a><span class="sep">·</span><b>字句</b>`);
+  $('#view').innerHTML = `<div class="wrap rise">
+    <div class="eyebrow">其三 · 字句</div>
+    <h1 class="page-title" style="font-size:24px">${esc(p.title)}<span style="font-size:12px;color:var(--ink3);margin-left:10px;letter-spacing:.1em">${esc(p.author)}</span></h1>
+    <div class="sub">重点字词一页一个，先把原句看一遍，再写这个词在句中的意思；翻译一页一句。写不出就先写大白话，不必一字不差。</div>
+    <div class="mode-tabs two">
+      <button data-wmode="word" class="${mode==='word'?'on':''}"><b>重点字词</b><span>写这个词在句中的意思</span></button>
+      <button data-wmode="trans" class="${mode==='trans'?'on':''}"><b>重点句翻译</b><span>整句写译文，再对照参考</span></button>
+    </div>
+    <div id="wordsArea"></div>
+  </div>`;
+  $$('.mode-tabs button').forEach(b => b.addEventListener('click', () => { WD = null; go('#/words/'+p.id+'/'+b.dataset.wmode); }));
+  renderWordsArea(p, mode);
+}
+
+function renderWordsArea(p, mode){
+  if(mode === 'trans') return renderTransPage(p);
+  return renderWordBatch(p);
+}
+
+function wordsHead(p, mode, page, pages, seen, total){
+  const unit = mode === 'word' ? '词' : '句';
+  return `<div class="recite-head">
+    <span class="idx">${mode === 'word' ? '字词' : '翻译'} · 第 ${pad(page + 1)} / ${pad(pages)} ${unit}</span>
+    <div class="bar"><i style="width:${Math.round((page + 1) / pages * 100)}%"></i></div>
+    <span class="sc">已过 ${seen} / ${total} ${mode === 'word' ? '词' : '句'}</span>
+  </div>`;
+}
+
+function renderWordBatch(p){
+  const area = $('#wordsArea');
+  if(!area) return;
+  const items = keyWordItems(p);
+  const pr = wordProgress(p);
+  if(!items.length){
+    area.innerHTML = `<div class="card empty"><div class="big">待</div>这一篇的重点字词还在整理。</div>`;
+    return;
+  }
+  if(WD.page >= items.length) return renderWordsResult(p, 'word');
+
+  const it = items[WD.page];
+  const gi = WD.page;
+  const revealed = pr.wordSeen.includes(gi);
+  const sentence = it.sentence ? esc(it.sentence).replace(esc(it.t), `<span class="hl">${esc(it.t)}</span>`) : '';
+  const ai = (WD.aiWord || {})[gi];
+  area.innerHTML = wordsHead(p, 'word', WD.page, items.length, pr.wordSeen.length, items.length) +
+    `<div class="word-grid single"><div class="card word-card word-single ${revealed ? 'revealed' : ''}">
+      <div class="word-context">${sentence ? `“${sentence}”` : '先回到原句里，看它在句中的位置。'}</div>
+      <div class="word-head"><span class="word-no">第 ${pad(gi + 1)} / ${pad(items.length)} 个字词</span><h3>${esc(it.t)}</h3><span class="word-kind">${esc(it.k)}</span></div>
+      <div class="word-ask">在这个句子里，它是什么意思？</div>
+      <textarea class="word-ans" data-wi="${gi}" rows="3" placeholder="用大白话写，不必照抄注释……">${esc(WD.answers[gi] || '')}</textarea>
+      ${revealed ? `<div class="word-ref"><b>参考</b>${rich(it.g)}</div>` : `<div class="word-ref ghost">先自己写，写完再点“对照参考”。一页只过这一个词，不用赶。</div>`}
+      ${ai ? aiResultBox(ai, '这个词的意思', true) : ''}
+      <div class="deck-foot">
+        ${revealed ? `<button class="btn primary" id="nextWordBatch">${WD.page + 1 >= items.length ? '看字词结果 ›' : '下一个字词 ›'}</button>` : `<button class="btn primary" id="checkWordBatch">写完，对照参考</button>`}
+        <span class="sp"></span>
+        ${revealed && aiReady() ? `<button class="btn small" id="aiWord">AI 复核这个字</button>` : ''}
+        ${revealed && !aiReady() ? `<button class="btn small" id="goAISetWord">设置 AI 复核</button>` : ''}
+        <span class="deck-hint">${revealed ? '一页一个，慢慢过；意思对即可。' : '不必逐字照抄，意思对即可。'}</span>
+      </div>
+    </div></div>`;
+
+  $$('[data-wi]').forEach(t => t.oninput = () => { WD.answers[+t.dataset.wi] = t.value; });
+  if(!revealed){
+    $('#checkWordBatch').onclick = () => {
+      $$('[data-wi]').forEach(t => { WD.answers[+t.dataset.wi] = t.value; });
+      if(!pr.wordSeen.includes(gi)) pr.wordSeen.push(gi);
+      refreshWordsDone(p);
+      renderWordBatch(p);
+    };
+  } else {
+    $('#nextWordBatch').onclick = () => { WD.page++; renderWordBatch(p); };
+  }
+  if($('#aiWord')) $('#aiWord').onclick = () => gradeWordAI(p, it, WD.page);
+  if($('#goAISetWord')) $('#goAISetWord').onclick = () => go('#/settings');
+}
+
+function aiResultBox(res, label, simple){
+  if(!res) return '';
+  if(res.error){
+    return `<div class="ai-box"><div class="ai-head"><b>AI 判分</b><span class="ai-score">!</span></div><div class="ai-raw">${esc(res.error)}</div><div class="ai-unset">检查“设置 → AI 判分”里的接口、模型和密钥；也可以继续对照参考自评。</div></div>`;
+  }
+  const d = res.data;
+  if(!d || typeof d !== 'object'){
+    return `<div class="ai-box"><div class="ai-head"><b>AI 判分</b><span class="ai-score">?</span></div><div class="ai-raw">${esc(res.raw || 'AI 返回的格式看不懂，请重试或换一个模型。')}</div></div>`;
+  }
+  const score = (d.score != null ? d.score : (d.total != null ? d.total : '—'));
+  const max = d.max || 10;
+  const kw = (!simple && Array.isArray(d.keyword_detail)) ? d.keyword_detail : [];
+  return `<div class="ai-box">
+    <div class="ai-head"><b>AI 判分 · ${esc(label || '')}</b><span class="ai-score">${esc(String(score))}<small> / ${esc(String(max))}</small></span></div>
+    ${simple ? '' : `<div class="ai-split">
+      <div><b>整体意思</b>　${d.meaning_score != null ? esc(String(d.meaning_score)) : '—'} 分</div>
+      <div><b>重点字词</b>　${d.keyword_score != null ? esc(String(d.keyword_score)) : '—'} 分</div>
+    </div>`}
+    ${kw.length ? `<div class="ai-kw">${kw.map(x => `<span class="${x.ok ? '' : 'bad'}">${esc(x.word || '')}${x.ok ? ' · 过' : ' · 再看'}</span>`).join('')}</div>` : ''}
+    ${d.feedback ? `<div class="ai-fb">${rich(d.feedback)}</div>` : ''}
+    ${d.corrected || d.reference ? `<div class="ai-unset"><b>参考</b>　${rich(d.corrected || d.reference)}</div>` : ''}
+  </div>`;
+}
+
+async function gradeWordAI(p, it, page){
+  const ans = (WD.answers[page] || '').trim();
+  if(!ans){ toast('先写下你的理解，再让 AI 复核。', 'bad'); return; }
+  const btn = $('#aiWord'); if(btn){ btn.disabled = true; btn.textContent = 'AI 看卷中…'; }
+  try{
+    const content = await callAI([
+      {role:'system', content:'你是一名高中语文老师。请判断学生对古诗文字词的解释是否“在句中意思大致正确”。只输出JSON，不要解释JSON之外的任何话。'},
+      {role:'user', content:`原文句子：${it.sentence || ''}\n重点词：${it.t}\n参考注释：${it.g}\n学生解释：${ans}\n\n请按5分制评分（0-5）：意思大差不差即可给分，不要求逐字照抄。输出JSON：{"score":0-5,"max":5,"ok":true/false,"feedback":"一两句中文点评，指出偏差或可改进处"}`}
+    ], 0.1);
+    const data = parseAIJson(content);
+    WD.aiWord = WD.aiWord || {};
+    WD.aiWord[page] = data ? {data} : {raw:content};
+    renderWordBatch(p);
+  }catch(e){
+    WD.aiWord = WD.aiWord || {};
+    WD.aiWord[page] = {error:(e.message || 'AI 请求失败')};
+    renderWordBatch(p);
+  }
+}
+
+async function gradeTransAI(p, u, page){
+  const ans = (WD.answers[page] || '').trim();
+  if(!ans){ toast('先写下完整译文，再让 AI 判分。', 'bad'); return; }
+  const btn = $('#aiTrans'); if(btn){ btn.disabled = true; btn.textContent = 'AI 看卷中…'; }
+  const words = (u.w || []).map(w => `${w.t}：${w.g}`).join('；') || '无特别标注';
+  try{
+    const content = await callAI([
+      {role:'system', content:'你是一名按高考语文标准阅卷的高中语文老师。翻译题按两个维度给分：整体意思（7分）与重点字词（3分），总分10分。意思对、语句通顺即可给整体分，不要求与参考译文逐字相同；重点字词踩中一个给一个。只输出JSON，不要输出JSON之外的任何话。'},
+      {role:'user', content:`原文：${u.t}\n参考译文：${u.tr}\n重点字词：${words}\n学生译文：${ans}\n\n请输出JSON：{"score":0-10,"max":10,"meaning_score":0-7,"keyword_score":0-3,"keyword_detail":[{"word":"词","ok":true,"comment":"简短说明"}],"feedback":"按高考标准写2-4句点评，指出扣分点与改进方向","corrected":"一句更规范的参考译文"}`}
+    ], 0.1);
+    const data = parseAIJson(content);
+    WD.aiTrans = WD.aiTrans || {};
+    WD.aiTrans[page] = data ? {data} : {raw:content};
+    renderTransPage(p);
+  }catch(e){
+    WD.aiTrans = WD.aiTrans || {};
+    WD.aiTrans[page] = {error:(e.message || 'AI 请求失败')};
+    renderTransPage(p);
+  }
+}
+
+
+function renderTransPage(p){
+  const area = $('#wordsArea');
+  if(!area) return;
+  const items = transItems(p);
+  const pr = wordProgress(p);
+  if(!items.length){
+    area.innerHTML = `<div class="card empty"><div class="big">待</div>这一篇的重点句翻译还在整理。</div>`;
+    return;
+  }
+  if(WD.page >= items.length) return renderWordsResult(p, 'trans');
+
+  const u = items[WD.page];
+  const seen = pr.transSeen.includes(WD.page);
+  const ai = (WD.aiTrans || {})[WD.page];
+  area.innerHTML = wordsHead(p, 'trans', WD.page, items.length, pr.transSeen.length, items.length) +
+    `<div class="card trans-card">
+      <div class="rc-label">把这一句译成现代汉语</div>
+      <div class="trans-src">${esc(u.t)}</div>
+      <textarea id="transAns" rows="3" placeholder="先自己写完整译文……">${esc(WD.answers[WD.page] || '')}</textarea>
+      ${seen ? `<div class="trans-ref"><b>参考译文</b>${esc(u.tr)}</div>` : ''}
+      ${ai ? aiResultBox(ai, '重点句翻译') : ''}
+      <div class="deck-foot">
+        ${seen ? `<button class="btn primary" id="nextTrans">${WD.page + 1 >= items.length ? '看翻译结果 ›' : '下一句 ›'}</button>` : `<button class="btn primary" id="checkTrans">对照参考译文</button>`}
+        <span class="sp"></span>
+        ${seen && aiReady() ? `<button class="btn small" id="aiTrans">AI 按高考标准判分</button>` : ''}
+        ${seen && !aiReady() ? `<button class="btn small" id="goAISetTrans">设置 AI 判分</button>` : ''}
+        <span class="deck-hint">翻译看采分点：重点词、句式、语气，不必和参考一模一样。</span>
+      </div>
+    </div>`;
+
+  const inp = $('#transAns');
+  inp.oninput = () => { WD.answers[WD.page] = inp.value; };
+  if(!seen){
+    $('#checkTrans').onclick = () => {
+      WD.answers[WD.page] = inp.value;
+      if(!pr.transSeen.includes(WD.page)) pr.transSeen.push(WD.page);
+      refreshWordsDone(p);
+      renderTransPage(p);
+    };
+  } else {
+    $('#nextTrans').onclick = () => { WD.page++; renderTransPage(p); };
+  }
+  if($('#aiTrans')) $('#aiTrans').onclick = () => gradeTransAI(p, u, WD.page);
+  if($('#goAISetTrans')) $('#goAISetTrans').onclick = () => go('#/settings');
+}
+
+function renderWordsResult(p, mode){
+  const area = $('#wordsArea');
+  if(!area) return;
+  const pr = wordProgress(p);
+  const wN = keyWordItems(p).length, tN = transItems(p).length;
+  const all = wordsDone(p);
+  const pct = Math.round(((Math.min(pr.wordSeen.length, wN) + Math.min(pr.transSeen.length, tN)) / (wN + tN)) * 100);
+  area.innerHTML = `<div class="card result-card rise">
+    <div class="big">${pct}<small>%</small></div>
+    <h3>${all ? '字句这一关过了' : (mode === 'word' ? '重点字词过完' : '重点句翻译过完')}</h3>
+    <p>字词 ${Math.min(pr.wordSeen.length, wN)} / ${wN}，重点句 ${Math.min(pr.transSeen.length, tN)} / ${tN}。${all ? '下一步去理解页，把这些字句放回整篇里看。' : '另一半还没走，接着补上。'}</p>
+    <div class="acts">
+      ${all ? `<button class="btn primary" data-go="#/understand/${p.id}">去理解这篇 ›</button>` : (mode === 'word' ? `<button class="btn primary" data-go="#/words/${p.id}/trans">去重点句翻译 ›</button>` : `<button class="btn primary" data-go="#/words/${p.id}/word">回去补重点字词 ›</button>`)}
+      <button class="btn" id="againWords">再过一遍</button>
+      <button class="btn" data-go="#/poem/${p.id}">回本篇</button>
+    </div>
+  </div>`;
+  $('#againWords').onclick = () => { WD = { poemId:p.id, mode, page:0, answers:{}, aiWord:{}, aiTrans:{} }; renderWordsArea(p, mode); };
+  bindGo();
+}
+
+/* ================= 理解：一页一页翻 ================= */
+let UN = null;
+
+function understandPages(p){
+  const pages = [];
+  pages.push({kind:'summary'});
+  pages.push({kind:'author'});
+  if(p.story && p.story.length){
+    p.story.forEach((para, i) => pages.push({kind:'story', i, para, art:(p.storyArt || [])[i]}));
+  }
+  const turns = p.theme.turns || p.turns || [];
+  turns.forEach((t, i) => pages.push({kind:'turn', i, t}));
+  const st = p.theme.structure || [];
+  st.forEach((s, i) => pages.push({kind:'struct', i, s}));
+  if(p.theme.devices && p.theme.devices.length){
+    p.theme.devices.forEach((d, i) => pages.push({kind:'device', i, d}));
+  }
+  pages.push({kind:'quotes'});
+  if(p.motifs && p.motifs.length) pages.push({kind:'motifs'});
+  pages.push({kind:'next'});
+  return pages;
+}
+const ART_ROLL = {};
+function artUrl(p){
+  return '../data/art/' + p.id + '.jpg';
+}
+function sceneUrl(p, kind, i){
+  return '../data/art/scene/' + p.id + '-' + kind + i + '.jpg';
+}
+/* 配图槽位说明：
+   图片按 sceneUrl() 命名（art/scene/<id>-s<i>.jpg 骨架、<id>-t<i>.jpg 情绪）。
+   图未到位时显示占位块（不回退水墨长卷），图一旦放入对应路径即自动显示。
+   占位块上标注用途与建议构图，供后续配图直接照位填入。 */
+const SCENE_SLOT_HINT = { s:'骨架', t:'情绪' };
+function scenePlaceholder(p, kind, i){
+  const label = SCENE_SLOT_HINT[kind] || '配图';
+  const hint = (p.title || '') + ' · ' + label + '第 ' + (i + 1) + ' 幅';
+  return `<div class="scene-ph" title="待配图：${esc(hint)}">
+    <div class="ph-mark">待配图</div>
+    <div class="ph-hint">${esc(hint)}</div>
+    <div class="ph-path">${esc(p.id)}-${kind}${i}.jpg</div>
+  </div>`;
+}
+function sceneImg(p, kind, i, alt){
+  const src = sceneUrl(p, kind, i);
+  const ph = scenePlaceholder(p, kind, i);
+  // 占位块垫底；图片盖在其上，加载失败才隐藏自身露出占位块。不再回退水墨长卷。
+  return `<span class="scene-slot">${ph}<img class="scene" src="${src}" alt="${esc(alt || p.title)}" onerror="this.style.display='none'"></span>`;
+}
+const UNDER_LABEL = {summary:'全篇', author:'作者与背景', story:'故事', turn:'情绪', turns:'情感转折', struct:'骨架', structure:'结构', devices:'手法', device:'手法', quotes:'名句与背景', motifs:'母题', next:'读完'};
+
+function viewUnderstand(id){
+  renderSidebar('library');
+  const wrap = poemById(id);
+  if(!wrap) return viewLibrary();
+  const { poem:p } = wrap;
+  S.last = p.id; save();
+  const pages = understandPages(p);
+  if(!UN || UN.poemId !== p.id) UN = { poemId:p.id, page:0 };
+  if(UN.page >= pages.length) UN.page = pages.length - 1;
+  topbar(`<a href="#/poem/${p.id}" style="color:var(--ink3)">${esc(p.title)}</a><span class="sep">·</span><b>理解</b>`);
+  $('#view').innerHTML = `<div class="wrap rise">
+    <div class="eyebrow">其四 · 理解</div>
+    <h1 class="page-title" style="font-size:24px">${esc(p.title)}<span style="font-size:12px;color:var(--ink3);margin-left:10px;letter-spacing:.1em">${esc(p.author)}</span></h1>
+    <div class="sub">一页一个模块：先看全篇、作者与背景，再一页一段故事；情感转折、结构、手法都落到原句上。重点用主题色标出，字号也放大了一档。</div>
+    <div id="underArea"></div>
+  </div>`;
+  renderUnderstandPage(p);
+}
+
+function renderUnderstandPage(p){
+  const area = $('#underArea');
+  if(!area) return;
+  const pages = understandPages(p);
+  const i = UN.page;
+  const pg = pages[i];
+  const hasExam = Array.isArray(p.exam) && p.exam.length;
+  const target = hasExam ? '#/exam/' + p.id : '#/quiz/' + p.id;
+  const label = pg.kind === 'device' ? `手法 · ${pg.d.k}` : (UNDER_LABEL[pg.kind] || '');
+  const head = `<div class="recite-head">
+    <span class="idx">第 ${pad(i + 1)} / ${pad(pages.length)} 页</span>
+    <div class="bar"><i style="width:${Math.round((i + 1) / pages.length * 100)}%"></i></div>
+    <span class="sc">${label}</span>
+  </div>`;
+
+  let body = '';
+  if(pg.kind === 'summary'){
+    const theme = p.theme || {};
+    const overview = theme.overview || theme.summary || p.intro || '';
+    const structure = theme.structure || [];
+    body = `<div class="card under-page overview-page">
+      <div class="under-layout">
+        <div class="under-main">
+          <div class="ov-hero">
+            <div class="page-kicker">先知道整篇在说什么</div>
+            <div class="under-summary-big">${rich(overview)}</div>
+            ${p.intro ? `<div class="under-intro" style="margin-top:16px;font-size:14.5px">${rich(p.intro)}</div>` : ''}
+          </div>
+          ${structure.length ? `<div class="ov-map"><h4>全篇骨架</h4><div class="ov-map-flow">${structure.map((s, k) => `<span>${esc(s.k)}</span>${k < structure.length - 1 ? '<i>→</i>' : ''}`).join('')}</div>${theme.structureNote ? `<div class="struct-note">${rich(theme.structureNote)}</div>` : ''}</div>` : ''}
+        </div>
+        <aside class="ov-art">${sceneImg(p, 's', 0, p.title + ' 题图')}<div class="ov-art-cap">${esc(p.dynasty)} · ${esc(p.genre)} · ${esc(p.author)}</div></aside>
+      </div>
+    </div>`;
+  } else if(pg.kind === 'author'){
+    const theme = p.theme || {};
+    body = `<div class="card under-page author-page">
+      <div class="page-kicker">写这首的人，和写这首的时候</div>
+      <div class="author-hero">
+        <div class="author-art">${sceneImg(p, 's', 0, p.author + ' 小像')}</div>
+        <div class="author-side">
+          <div class="author-name"><b>${esc(p.author)}</b><span>${esc(p.dynasty)} · ${esc(p.genre)}</span></div>
+          <div class="author-tags"><span>${esc(p.title)}</span>${p.tag ? `<span>${esc(p.tag)}</span>` : ''}${p.req ? `<span>${esc(p.req)}</span>` : ''}</div>
+        </div>
+      </div>
+      <div class="author-block">
+        <h4>作者</h4>
+        <div class="under-bg">${rich(theme.author || (p.author + '，' + (p.dynasty || '') + '。'))}</div>
+      </div>
+      <div class="author-block">
+        <h4>创作背景</h4>
+        <div class="under-bg">${rich(theme.bg || '暂无更详细的背景，可先结合教材注释阅读。')}</div>
+      </div>
+      <div class="author-tip">读背景不是为了记年份，是为了知道：他为什么非写这一篇不可。带着这个问题回到原文，很多句子会突然变重。</div>
+    </div>`;
+  } else if(pg.kind === 'story'){
+    const total = p.story.length;
+    body = `<div class="card story-page">
+      <div class="story-copy">
+        <div class="page-kicker">白话重写 · 第 ${pg.i + 1} / ${total} 段</div>
+        <div class="story-text">${rich(pg.para)}</div>
+        <div class="story-note">不逐字翻译，只把诗里的人还原成一个下午、一次转身。带颜色的词是这一段的画面或情绪落点。</div>
+      </div>
+      <div class="story-art">${pg.art ? `<img src="${esc(pg.art)}" alt="${esc(p.title)} 故事插图">` : `<div class="story-art-placeholder"><span>文</span><small>先在心里过一遍画面</small></div>`}</div>
+    </div>`;
+  } else if(pg.kind === 'turn'){
+    const turns = p.theme.turns || p.turns || [];
+    const t = pg.t;
+    const n = turns.length;
+    body = `<div class="card under-page turn-page">
+      <div class="page-kicker">情绪不是一条直线 · 第 ${pad(pg.i + 1)} / ${pad(n)} 幕</div>
+      <div class="turn-stage">
+        <div class="ts-figure">${sceneImg(p, 't', pg.i, '情绪 ' + (pg.i + 1))}</div>
+        <div class="ts-flow">
+          <div class="ts-side from"><small>前一秒</small><b>${rich(t.from)}</b></div>
+          <div class="ts-arrow"><i></i></div>
+          <div class="ts-side to"><small>这一刻</small><b>${rich(t.to)}</b></div>
+        </div>
+      </div>
+      <div class="turn-at-big">“${rich(t.at)}”</div>
+      <div class="turn-why-big">${rich(t.why)}</div>
+      <div class="turn-track">${turns.map((x, k) => `<div class="tt-step ${k === pg.i ? 'on' : ''} ${k < pg.i ? 'past' : ''}">
+        <span class="tt-no">${pad(k + 1)}</span><span class="tt-to">${rich(x.to)}</span>
+      </div>${k < n - 1 ? '<i class="tt-link"></i>' : ''}`).join('')}</div>
+      <div class="turn-hint">一条情绪的坡：从哪儿起，拐到哪儿，为什么拐。答题时写“情感变化”，写的其实就是这条坡。</div>
+    </div>`;
+  } else if(pg.kind === 'struct'){
+    const st = p.theme.structure || [];
+    const s = pg.s;
+    const n = st.length;
+    const quote = structQuote(s);
+    const ui = quote ? quoteUnitIndex(p, quote) : -1;
+    const a = ui >= 0 ? ui : 0, b = ui >= 0 ? ui + 1 : 1;
+    body = `<div class="card under-page struct-page">
+      <div class="page-kicker">一幕一页 · 第 ${pad(pg.i + 1)} / ${pad(n)} 幕</div>
+      <div class="struct-layout">
+        <div class="struct-main">
+          <div class="scene-wrap">
+            ${sceneImg(p, 's', pg.i, s.k)}
+            <span class="sa-no">${pad(pg.i + 1)} / ${pad(n)}</span>
+          </div>
+          <h2 class="struct-title">${esc(s.k)}</h2>
+          ${quote ? `<div class="struct-quote">“${rich(quote)}”</div>` : ''}
+          <div class="struct-body">${rich(s.v)}</div>
+        </div>
+        <aside class="context-rail">
+          <div class="ctx-head"><b>全篇</b><span>${p.units.length} 句 · ${norm(p.units.map(x => x.t).join('')).length} 字</span></div>
+          <div class="ctx-body">${p.units.map((u, k) => `<div class="ctx-line ${k >= a && k < b ? 'on' : (k < a ? 'past' : '')}">${esc(u.t)}</div>`).join('')}</div>
+          <div class="ctx-legend"><b>第 ${pad(pg.i + 1)} 幕 · ${esc(s.k)}</b><br>深色是这一幕落在原文的句子，浅色是其余部分。</div>
+        </aside>
+      </div>
+    </div>`;
+  } else if(pg.kind === 'device'){
+    const d = pg.d;
+    const dN = (p.theme.devices || []).length;
+    const qi = quoteUnitIndex(p, d.q);
+    const ctx = qi >= 0 ? p.units.slice(Math.max(0, qi - 1), Math.min(p.units.length, qi + 2)) : [];
+    body = `<div class="card under-page device-page">
+      <div class="page-kicker">手法不悬空 · 第 ${pad(pg.i + 1)} / ${pad(dN)} 条</div>
+      <div class="device-card">
+        <div class="dc-head"><b>${esc(d.k)}</b><span>定义 · 原句 · 作用</span></div>
+        ${d.q ? `<div class="dc-quote">${rich(d.q)}</div>` : ''}
+        <div class="dc-body">${rich(d.v)}</div>
+        <div class="dc-meta">
+          ${qi >= 0 ? `<span><b>落在</b>${sectionLabel(p, qi)} · 第 ${qi + 1} 句</span>` : ''}
+          <span><b>答题落点</b>手法名 + 原句 + 效果，三样都要有</span>
+        </div>
+        ${ctx.length ? `<div class="dc-context"><div class="dc-ctx-label">放回全篇看 · 原句的上下文</div>${ctx.map((u, k) => `<div class="dc-ctx-line ${qi >= 0 && (Math.max(0, qi - 1) + k) === qi ? 'on' : ''}">${esc(u.t)}</div>`).join('')}</div>` : ''}
+        <div class="dc-tip"><b>怎么用：</b>答题时不要只写“用了铺叙”，要指出“在哪几句铺叙、铺叙了什么、达到什么效果”。这一页的原句就是你的文本依据。</div>
+      </div>
+    </div>`;
+  } else if(pg.kind === 'devices'){
+    body = `<div class="card under-page">
+      <div class="page-kicker">手法不悬空，落到具体句子上</div>
+      <div class="device-cards">${p.theme.devices.map((d, k) => `<div class="device-card"><div class="dc-head"><b>${esc(d.k)}</b><span>手法 ${pad(k + 1)}</span></div>${d.q ? `<div class="dc-quote">${rich(d.q)}</div>` : ''}<div class="dc-body">${rich(d.v)}</div></div>`).join('')}</div>
+    </div>`;
+  } else if(pg.kind === 'quotes'){
+    body = `<div class="card under-page quote-page">
+      <div class="page-kicker">背下来，也用得上</div>
+      ${(p.theme.quotes || []).map(x => `<div class="quote-line">“${rich(x)}”</div>`).join('')}
+      <div class="hair" style="margin:22px 0"></div>
+      <div class="page-kicker">写作背景 · 再看一遍</div>
+      <div class="under-bg">${rich(p.theme.bg || '')}</div>
+    </div>`;
+  } else if(pg.kind === 'motifs'){
+    body = `<div class="card under-page motif-page">
+      <div class="page-kicker">放到更大的网里看</div>
+      ${p.motifs.map(mid => { const m = DATA.motifs.find(x => x.id === mid); return m ? `<a class="motif-link" href="#/motif/${m.id}">${esc(m.name)} <span style="color:var(--ink3)">· ${esc(m.from)}</span> ›</a>` : ''; }).join('')}
+      <div class="under-bg" style="margin-top:16px">比如《离骚》的“香草美人”，不是一条注释，而是一整套写法：用香草写人格，用美人写君臣。</div>
+    </div>`;
+  } else if(pg.kind === 'next'){
+    body = `<div class="card under-page next-page">
+      <div class="page-kicker">这一篇，先读到这里</div>
+      <h2>${hasExam ? '读懂了，去做课内外对比真题' : '读懂了，去做基础检测'}</h2>
+      <p>${hasExam ? '真题一页一题，先自己写，再看原卷参考答案。' : '这一篇还没有课内外对比原卷，先用基础检测把字词和主旨过一遍。'}</p>
+      <div class="understand-actions">
+        <button class="btn primary" id="underDone">${hasExam ? '去做真题 ›' : '去做检测 ›'}</button>
+        <button class="btn" data-go="#/words/${p.id}/word">回字句页</button>
+        <button class="btn" data-go="#/poem/${p.id}">回本篇</button>
+      </div>
+    </div>`;
+  }
+
+  area.innerHTML = head + body + `<div class="deck-nav">
+    <button class="btn small" id="underPrev" ${i === 0 ? 'disabled' : ''}>‹ 上一页</button>
+    <div class="deck-dots">${pages.map((x, k) => `<button class="rdot ${k === i ? 'on' : ''}" data-up="${k}" title="${UNDER_LABEL[x.kind] || ''}"></button>`).join('')}</div>
+    <button class="btn small primary" id="underNext" ${i === pages.length - 1 ? 'style="visibility:hidden"' : ''}>下一页 ›</button>
+  </div>`;
+
+  $('#underPrev').onclick = () => { if(UN.page > 0){ UN.page--; renderUnderstandPage(p); } };
+  $('#underNext').onclick = () => { if(UN.page < pages.length - 1){ UN.page++; renderUnderstandPage(p); } };
+  $$('[data-up]').forEach(b => b.onclick = () => { UN.page = +b.dataset.up; renderUnderstandPage(p); });
+  if(pg.kind === 'next'){
+    $('#underDone').onclick = () => {
+      const pr = P(p.id);
+      pr.theme.done = true; pr.theme.at = Date.now(); save();
+      go(target);
+    };
+  }
+  bindGo();
+}
+
+/* ================= 真题：一页一题 ================= */
+let EX = null;
+
+function examPages(p){
+  const pages = [{kind:'intro'}];
+  (p.exam || []).forEach((set, si) => {
+    pages.push({kind:'source', si});
+    set.qs.forEach((q, qi) => pages.push({kind:'q', si, qi}));
+  });
+  pages.push({kind:'done'});
+  return pages;
+}
+function viewExam(id){
+  renderSidebar('library');
+  const wrap = poemById(id);
+  if(!wrap) return viewLibrary();
+  const { poem:p } = wrap;
+  S.last = p.id; save();
+  const sets = Array.isArray(p.exam) ? p.exam : [];
+  topbar(`<a href="#/poem/${p.id}" style="color:var(--ink3)">${esc(p.title)}</a><span class="sep">·</span><b>真题</b>`);
+
+  if(!sets.length){
+    $('#view').innerHTML = `<div class="wrap rise">
+      <div class="eyebrow">其五 · 真题</div>
+      <h1 class="page-title" style="font-size:24px">${esc(p.title)}</h1>
+      <div class="card empty" style="margin-top:22px"><div class="big">待</div>这一篇的课内外对比真题还在整理。<br>真题只收有明确来源的原题，不拿模拟题冒充高考题。</div>
+      <div style="text-align:center;margin-top:18px"><a class="btn" href="#/quiz/${p.id}">先做基础检测</a><a class="btn" href="#/understand/${p.id}" style="margin-left:10px">回理解页</a></div>
+    </div>`;
+    return;
+  }
+
+  if(!EX || EX.poemId !== p.id) EX = { poemId:p.id, page:0, sel:{}, checked:{}, shown:{}, text:{}, ai:{} };
+  if(EX.page >= examPages(p).length) EX.page = 0;
+  $('#view').innerHTML = `<div class="wrap rise">
+    <div class="eyebrow">其五 · 真题</div>
+    <h1 class="page-title" style="font-size:24px">${esc(p.title)}<span style="font-size:12px;color:var(--ink3);margin-left:10px;letter-spacing:.1em">课内外对比</span></h1>
+    <div class="sub">课内外原卷对读，另加一组明确标注的“课内精读·自拟”阅读题，练简答与文本分析；简答题可接 AI 按高考标准判分。一页一题，先写再看参考。</div>
+    <div id="examArea"></div>
+  </div>`;
+  renderExamPage(p);
+}
+
+function aiExamBox(res){
+  if(!res) return '';
+  if(res.error){
+    return `<div class="ai-box"><div class="ai-head"><b>AI 判分 · 阅读理解</b><span class="ai-score">!</span></div><div class="ai-raw">${esc(res.error)}</div><div class="ai-unset">检查“设置 → AI 判分”；也可以先对照参考答案自评。</div></div>`;
+  }
+  const d = res.data;
+  if(!d || typeof d !== 'object'){
+    return `<div class="ai-box"><div class="ai-head"><b>AI 判分 · 阅读理解</b><span class="ai-score">?</span></div><div class="ai-raw">${esc(res.raw || 'AI 返回的格式看不懂，请重试。')}</div></div>`;
+  }
+  return `<div class="ai-box">
+    <div class="ai-head"><b>AI 判分 · 阅读理解</b><span class="ai-score">${esc(String(d.score != null ? d.score : '—'))}<small> / ${esc(String(d.max || 10))}</small></span></div>
+    <div class="ai-split">
+      <div><b>内容理解</b>　${d.content_score != null ? esc(String(d.content_score)) : '—'} 分</div>
+      <div><b>分析表达</b>　${d.analysis_score != null ? esc(String(d.analysis_score)) : '—'} 分</div>
+    </div>
+    ${Array.isArray(d.missing) && d.missing.length ? `<div class="ai-kw">${d.missing.map(x => `<span class="bad">${esc(x)}</span>`).join('')}</div>` : ''}
+    ${d.feedback ? `<div class="ai-fb">${rich(d.feedback)}</div>` : ''}
+  </div>`;
+}
+
+async function gradeExamAI(p, set, q, key){
+  const ans = (EX.text[key] || '').trim();
+  if(!ans){ toast('先写下你的答案，再让 AI 判分。', 'bad'); return; }
+  const btn = $('#examAI'); if(btn){ btn.disabled = true; btn.textContent = 'AI 看卷中…'; }
+  const poem = p.units.map(u => u.t).join('');
+  const extra = (set.extraLines || []).join('');
+  try{
+    const content = await callAI([
+      {role:'system', content:'你是一名按高考语文标准阅卷的高中语文老师。阅读理解简答题按“内容理解（6分）+ 分析表达（4分）”给分，总分10分。意思对、要点齐、结合文本分析即可给分，不要求与参考答案逐字相同。只输出JSON，不要输出JSON之外的任何话。'},
+      {role:'user', content:`课内文本：${p.title}（${p.author}）\n${poem}\n\n课外文本：${set.extraTitle || '无'}\n${extra}\n\n题目：${q.q}\n参考答案：${q.a || '无'}\n学生答案：${ans}\n\n请输出JSON：{"score":0-10,"max":10,"content_score":0-6,"analysis_score":0-4,"missing":["遗漏的要点"],"feedback":"按高考标准写2-4句点评，指出要点、文本依据和表达问题"}`}
+    ], 0.1);
+    const data = parseAIJson(content);
+    EX.ai[key] = data ? {data} : {raw:content};
+    EX.shown[key] = true;
+    renderExamPage(p);
+  }catch(e){
+    EX.ai[key] = {error:(e.message || 'AI 请求失败')};
+    EX.shown[key] = true;
+    renderExamPage(p);
+  }
+}
+
+
+function renderExamPage(p){
+  const area = $('#examArea');
+  if(!area) return;
+  const pages = examPages(p);
+  const i = EX.page;
+  const pg = pages[i];
+  const totalQ = (p.exam || []).reduce((n, s) => n + s.qs.length, 0);
+  const qNo = pages.slice(0, i + 1).filter(x => x.kind === 'q').length;
+  const head = `<div class="recite-head">
+    <span class="idx">${pg.kind === 'q' ? '第 ' + pad(qNo) + ' / ' + pad(totalQ) + ' 题' : '第 ' + pad(i + 1) + ' / ' + pad(pages.length) + ' 页'}</span>
+    <div class="bar"><i style="width:${Math.round((i + 1) / pages.length * 100)}%"></i></div>
+    <span class="sc">${pg.kind === 'intro' ? '来源与说明' : pg.kind === 'source' ? '本组来源' : pg.kind === 'done' ? '完成' : '一页一题'}</span>
+  </div>`;
+
+  let body = '';
+  if(pg.kind === 'intro'){
+    body = `<div class="card under-page exam-intro">
+      <div class="page-kicker">先把来源摆出来</div>
+      <h2 style="font-family:var(--serif);font-size:24px;letter-spacing:.05em;margin-bottom:12px">课内外对读 + 课内阅读</h2>
+      <p class="under-bg">前两组题干、选项、参考答案按原卷录入，区/校级阶段检测已如实标注；最后一组是<strong>课内精读自拟</strong>，只用于阅读理解训练，不冒充原卷。简答题可接 AI 按高考标准判分。</p>
+      <div class="exam-source-list">${p.exam.map((s, si) => `<div class="exam-source-item"><span>第 ${si + 1} 组${s.self ? ' · 自拟' : ''}</span><b>${esc(s.source)}</b><small>${s.qs.length} 问</small></div>`).join('')}</div>
+      <div class="understand-actions"><button class="btn primary" id="examStart">开始做题 ›</button><button class="btn" data-go="#/understand/${p.id}">回理解页</button></div>
+    </div>`;
+  } else if(pg.kind === 'source'){
+    const set = p.exam[pg.si];
+    const hasExtra = !!set.extraTitle;
+    body = `<div class="card under-page exam-source-page">
+      <div class="page-kicker">第 ${pg.si + 1} 组 · ${set.self ? '课内精读（自拟）' : '课内外对读'} · 共 ${set.qs.length} 问</div>
+      <div class="exam-poems ${hasExtra ? '' : 'one'}">
+        <div class="poem-panel"><span>${hasExtra ? '课内' : '阅读文本'}</span><h3>${esc(p.title)}<small>${esc(p.author)} · ${esc(p.dynasty)}</small></h3><div class="poem-lines">${p.units.map(u => `<div>${esc(u.t)}</div>`).join('')}</div></div>
+        ${hasExtra ? `<div class="poem-panel"><span>课外</span><h3>${esc(set.extraTitle)}<small>${esc(set.extraAuthor || '')}</small></h3><div class="poem-lines">${(set.extraLines || []).map(x => `<div>${esc(x)}</div>`).join('')}</div></div>` : ''}
+      </div>
+      <div class="exam-src-big" style="margin-top:16px"><span>来源</span><b>${esc(set.source)}</b></div>
+      ${set.note ? `<div class="exam-note" style="margin-top:12px">${esc(set.note)}</div>` : ''}
+      <div class="understand-actions"><button class="btn primary" id="examBeginSet">进入第 1 题 ›</button></div>
+    </div>`;
+  } else if(pg.kind === 'q'){
+    const set = p.exam[pg.si], q = set.qs[pg.qi];
+    const key = pg.si + '-' + pg.qi;
+    const isChoice = Array.isArray(q.opts) && typeof q.a === 'number';
+    let inner = '';
+    if(isChoice){
+      const checked = !!EX.checked[key], sel = EX.sel[key];
+      inner = `<div class="opts" data-exam-opts="${key}">${q.opts.map((o, oi) => {
+        let cls = 'opt';
+        if(checked){ if(oi === q.a) cls += ' right'; else if(oi === sel) cls += ' wrong'; }
+        else if(oi === sel) cls += ' sel';
+        return `<button class="${cls}" data-exam-opt data-k="${key}" data-o="${oi}" ${checked ? 'disabled' : ''}><span class="k">${'ABCD'[oi]}</span><span>${esc(o)}</span></button>`;
+      }).join('')}</div>
+      ${checked ? `<div class="exp-box ${sel === q.a ? '' : 'bad'}"><div class="et">${sel === q.a ? '答对' : '答错'}　正确答案 ${'ABCD'[q.a]}</div><p>${esc(q.exp || '')}</p></div>` : ''}
+      <div class="deck-foot">
+        ${checked ? `<button class="btn primary" id="examNext">${qNo >= totalQ ? '看完成页 ›' : '下一题 ›'}</button>` : `<button class="btn primary" id="examSubmit" ${sel === undefined ? 'disabled' : ''}>提交</button>`}
+      </div>`;
+    } else {
+      const shown = !!EX.shown[key];
+      const ai = (EX.ai || {})[key];
+      inner = `<textarea class="exam-answer" data-exam-text="${key}" rows="5" placeholder="先自己写答案，再对照参考。">${esc(EX.text[key] || '')}</textarea>
+        ${shown ? `<div class="exp-box"><div class="et">参考答案</div><p>${esc(q.a || '')}</p></div>` : ''}
+        ${ai ? aiExamBox(ai) : ''}
+        <div class="deck-foot">
+          <button class="btn" id="examReveal">${shown ? '收起参考答案' : '对照参考答案'}</button>
+          ${aiReady() ? `<button class="btn small" id="examAI">AI 按高考标准判分</button>` : `<button class="btn small" id="examGoAI">设置 AI 判分</button>`}
+          ${shown ? `<button class="btn primary" id="examNext">${qNo >= totalQ ? '看完成页 ›' : '下一题 ›'}</button>` : ''}
+        </div>`;
+    }
+    body = `<div class="card under-page exam-q-page">
+      <div class="page-kicker">来源 · ${esc(set.source)}</div>
+      <div class="exam-stem">${esc(q.q)}</div>
+      ${inner}
+    </div>`;
+  } else {
+    const answered = Object.keys(EX.checked).length;
+    body = `<div class="card under-page next-page exam-done-page">
+      <div class="page-kicker">这一篇真题过完了</div>
+      <h2>${esc(p.title)} · 课内外对读</h2>
+      <p>共 ${totalQ} 题，已作答 ${answered} 题。做错的题已进错题本；简答题可对照参考答案，也可接 AI 看采分点落到没有。</p>
+      <div class="understand-actions">
+        <button class="btn primary" id="examDone">标记：这一篇真题已过</button>
+        <button class="btn" data-go="#/understand/${p.id}">回理解页</button>
+        <button class="btn" data-go="#/poem/${p.id}">回本篇</button>
+      </div>
+    </div>`;
+  }
+
+  area.innerHTML = head + body + `<div class="deck-nav">
+    <button class="btn small" id="examPrev" ${i === 0 ? 'disabled' : ''}>‹ 上一页</button>
+    <div class="deck-dots">${pages.map((x, k) => `<button class="rdot ${k === i ? 'on' : ''}" data-ex="${k}" title="${x.kind === 'q' ? '第 ' + (pages.slice(0, k + 1).filter(y => y.kind === 'q').length) + ' 题' : '来源'}"></button>`).join('')}</div>
+    <span style="width:64px"></span>
+  </div>`;
+  if(pg.kind === 'intro'){
+    $('#examStart').onclick = () => { EX.page = 1; renderExamPage(p); };
+  } else if(pg.kind === 'source'){
+    $('#examBeginSet').onclick = () => { EX.page = i + 1; renderExamPage(p); };
+  } else if(pg.kind === 'q'){
+    const set = p.exam[pg.si], q = set.qs[pg.qi];
+    const key = pg.si + '-' + pg.qi;
+    const isChoice = Array.isArray(q.opts) && typeof q.a === 'number';
+    if(isChoice){
+      $$('[data-exam-opt]').forEach(btn => btn.onclick = () => {
+        const k = btn.dataset.k;
+        if(EX.checked[k]) return;
+        EX.sel[k] = +btn.dataset.o;
+        $$(`[data-exam-opts="${k}"] .opt`).forEach(x => x.classList.toggle('sel', +x.dataset.o === EX.sel[k]));
+        const sub = $('#examSubmit'); if(sub) sub.disabled = false;
+      });
+      const sub = $('#examSubmit');
+      if(sub) sub.onclick = () => {
+        EX.checked[key] = true;
+        if(EX.sel[key] !== q.a) addWrong({ poemId:p.id, type:'题', label:q.q, expected:q.opts[q.a], actual:q.opts[EX.sel[key]] || '（未选）', exp:q.exp });
+        save(); renderExamPage(p);
+      };
+    } else {
+      const ta = $('.exam-answer'); if(ta) ta.oninput = () => { EX.text[key] = ta.value; };
+      const rev = $('#examReveal');
+      if(rev) rev.onclick = () => { EX.text[key] = ta.value; EX.shown[key] = !EX.shown[key]; renderExamPage(p); };
+      const aiBtn = $('#examAI');
+      if(aiBtn) aiBtn.onclick = () => { EX.text[key] = ta.value; gradeExamAI(p, set, q, key); };
+      const goAIBtn = $('#examGoAI');
+      if(goAIBtn) goAIBtn.onclick = () => go('#/settings');
+    }
+    const next = $('#examNext'); if(next) next.onclick = () => { EX.page++; renderExamPage(p); };
+  } else if(pg.kind === 'done'){
+    $('#examDone').onclick = () => {
+      const pr = P(p.id);
+      pr.exam = { done:true, at:Date.now() };
+      pr.theme.done = true;
+      save();
+      toast('真题已过，这一篇五关完成');
+      go('#/poem/' + p.id);
+    };
+  }
+  $('#examPrev').onclick = () => { if(EX.page > 0){ EX.page--; renderExamPage(p); } };
+  $$('[data-ex]').forEach(b => b.onclick = () => { EX.page = +b.dataset.ex; renderExamPage(p); });
+  bindGo();
+}
+
+/* ================= 母题 ================= */
+function viewMotifList(){
+  renderSidebar('motif');
+  topbar('<span>母题</span><span class="sep">·</span><b>意象与母题图谱</b>');
+  $('#view').innerHTML = `<div class="wrap rise">
+    <div class="eyebrow">跨篇的网</div>
+    <h1 class="page-title">母题图谱</h1>
+    <div class="sub">一首诗是一个点，母题是线。背单篇容易忘，串成网才记得住、也用得上——比如《离骚》的“香草美人”，不是一条注释，而是一整套写法。</div>
+    <div class="motif-grid">
+      ${DATA.motifs.map(m=>`<div class="card motif-card" data-go="#/motif/${m.id}">
+        <div class="mfrom">${esc(m.from)}</div>
+        <h3>${esc(m.name)}</h3>
+        <p>${esc(m.intro)}</p>
+        <div class="ln">涉及 ${m.poems.length} 篇 · 展开 ›</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+  bindGo();
+}
+
+function viewMotifDetail(mid){
+  renderSidebar('motif');
+  const m = DATA.motifs.find(x=>x.id===mid);
+  if(!m) return viewMotifList();
+  topbar(`<a href="#/motif" style="color:var(--ink3)">母题</a><span class="sep">·</span><b>${esc(m.name)}</b>`);
+  $('#view').innerHTML = `<div class="wrap rise">
+    <div class="card motif-detail">
+      <div class="org">${esc(m.from)}</div>
+      <h1>${esc(m.name)}</h1>
+      <div class="mfrom" style="margin-top:8px;color:var(--ink2);font-size:12.5px;line-height:1.9">${esc(m.intro)}</div>
+      <div class="para">${esc(m.origin)}</div>
+      <div class="hair" style="margin:20px 0"></div>
+      <div class="sc-t" style="font-size:10px;letter-spacing:.22em;color:var(--ink3);margin-bottom:6px">在本册里的落点</div>
+      ${m.poems.map(x=>{ const w=poemById(x.id); if(!w) return ''; return `<div class="motif-poem">
+        <div class="mp-t">${esc(w.poem.title)}　<span style="font-size:11px;color:var(--ink3)">${esc(w.poem.author)}</span></div>
+        <div class="mp-h">${esc(x.how)}</div>
+        <a href="#/read/${w.poem.id}">去读这一篇 ›</a>
+      </div>`; }).join('')}
+      <div class="sc-t" style="font-size:10px;letter-spacing:.22em;color:var(--ink3);margin:20px 0 6px">往下传</div>
+      <div class="para" style="margin-top:0;font-size:12.5px">${esc(m.later)}</div>
+    </div>
+    <div style="text-align:center;margin-top:18px"><a class="btn" href="#/motif">← 回母题图谱</a></div>
+  </div>`;
+}
+
+/* ================= 错题 ================= */
+function viewWrong(){
+  renderSidebar('wrong');
+  topbar('<span>错题</span><span class="sep">·</span><b>按字、按题回炉</b>');
+  const items = S.wrong;
+  $('#view').innerHTML = `<div class="wrap rise">
+    <div style="display:flex;align-items:flex-end;gap:14px">
+      <div><div class="eyebrow">错题本</div><h1 class="page-title">错在哪，就练哪</h1></div>
+      <div style="margin-left:auto">${items.length?`<button class="btn small" id="clearWrong">清空</button>`:''}</div>
+    </div>
+    <div class="sub">写错的字、选错的题都记在这里，按篇目聚合。复习时只回炉失败项，不整篇重来。</div>
+    <div class="card" style="padding:10px 24px;margin-top:22px">
+      ${items.length?items.slice(0,60).map(w=>{
+        const pm = poemById(w.poemId);
+        return `<div class="wrong-item">
+          <span class="wt">${w.type==='字'?'错字':w.type==='题'?'错题':'错词'}</span>
+          <div class="wm">
+            <div class="wl">${w.type==='题'?esc(w.label||''):`${esc(pm?pm.poem.title:'')} · ${esc(w.label||'')}`}</div>
+            <div class="wd">${w.type==='题'?`正确：${esc(w.expected||'')}`:`应写：${esc(w.expected||'')}${w.actual?`　你写：${esc(w.actual)}`:''}`}　·　${fmtDate(w.at)}${w.count>1?`　·　第${w.count}次`:''}</div>
+          </div>
+          ${w.type==='字'?`<div class="wa">${esc(w.expected||'')}</div>`:''}
+          <div class="wr">${pm?`<a href="#/${w.type==='题'?'quiz':'recite'}/${pm.poem.id}${w.type==='题'?'':'/dict'}" style="color:var(--seal)">去复习</a>`:''}</div>
+        </div>`;
+      }).join(''):`<div class="empty"><div class="big">净</div>错题本是干净的。<br>先去背一篇、做几道题，错字会自动记在这里。</div>`}
+    </div>
+    <div class="set-note" style="margin-top:18px">“错字”按字记录：同一个字反复写错，次数会累加，优先复习高频错字。</div>
+  </div>`;
+  if($('#clearWrong')) $('#clearWrong').onclick = () => {
+    if(confirm('清空全部错题记录？此操作不可撤销。')){ S.wrong = []; save(); route(); }
+  };
+}
+
+/* ================= 设置 ================= */
+function viewSettings(){
+  renderSidebar('settings');
+  topbar('<span>设置</span><span class="sep">·</span><b>阅读、主题与 AI</b>');
+  const st = S.settings || {font:1, theme:'paper'};
+  const ai = aiConfig();
+  $('#view').innerHTML = `<div class="wrap rise">
+    <div class="eyebrow">设置</div>
+    <h1 class="page-title">读得舒服，才背得下去</h1>
+    <div class="sub">阅读字号、主题和 AI 判分接口。AI 是可选项：不配置也能正常背、正常对照参考。</div>
+
+    <div class="card set-block">
+      <h3>阅读设置</h3>
+      <div class="set-row">
+        <div class="lb">正文字号</div>
+        <div class="seg" id="segFont">
+          <button data-f="0.92" class="${st.font===0.92?'on':''}">小</button>
+          <button data-f="1" class="${st.font===1?'on':''}">标准</button>
+          <button data-f="1.14" class="${st.font===1.14?'on':''}">大</button>
+        </div>
+        <div class="ds">影响原文、译文与默写输入框</div>
+      </div>
+      <div class="set-row">
+        <div class="lb">主题</div>
+        <div class="seg" id="segTheme">
+          <button data-t="paper" class="${st.theme==='paper'?'on':''}">宣纸</button>
+          <button data-t="dark" class="${st.theme==='dark'?'on':''}">夜读</button>
+        </div>
+        <div class="ds">夜读为深色，晚上背诗不刺眼</div>
+      </div>
+      <div class="set-row">
+        <div class="lb">当前教材</div>
+        <div class="seg" id="segBook">
+          ${DATA.books.map(b=>`<button data-b="${b.id}" class="${S.bookId===b.id?'on':''}">${esc(b.short)}</button>`).join('')}
+          ${DATA.upcomingBooks.map(b=>`<button disabled style="opacity:.4;cursor:not-allowed">${esc(b.name.replace(' ',''))}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="card set-block">
+      <h3>快捷键</h3>
+      <div class="set-row">
+        <div class="lb">启用快捷键</div>
+        <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--ink2)"><input type="checkbox" id="keyEnabled" ${keyCfg().enabled?'checked':''}> 用键盘操作当前页按钮</label>
+        <div class="ds">开启后，当前页可点按钮右上角会显示数字角标，按数字即可触发。</div>
+      </div>
+      <div class="set-row">
+        <div class="lb">显示角标</div>
+        <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--ink2)"><input type="checkbox" id="keyHints" ${keyCfg().hints?'checked':''}> 在按钮上显示数字提示</label>
+        <div class="ds">关掉后快捷键仍可用，只是不显示角标。</div>
+      </div>
+      <div class="set-row" style="display:block">
+        <div class="lb" style="margin-bottom:9px">按键说明</div>
+        <table class="keytable">
+          <thead><tr><th>操作</th><th>按键</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>第 1–9 个按钮</td><td><kbd>1</kbd>–<kbd>9</kbd></td><td>按数字直接触发对应按钮，右上角角标即编号</td></tr>
+            <tr><td>主操作（下一个/继续）</td><td><kbd>空格</kbd></td><td>连续操作反复按空格即可，如连续“下一句”</td></tr>
+            <tr><td>返回上一级</td><td><kbd>Esc</kbd></td><td>等价于点顶栏“返回”</td></tr>
+            <tr><td>全屏独占</td><td><kbd>F11</kbd></td><td>进入/退出全屏</td></tr>
+            <tr><td>快捷键一览</td><td><kbd>?</kbd></td><td>弹出快捷键速查浮层</td></tr>
+          </tbody>
+        </table>
+        <div class="ds" style="margin-top:9px">在输入框里打字时，数字与空格键不会误触发按钮。主操作键固定为空格，保证连续操作手感一致。</div>
+      </div>
+    </div>
+
+    <div class="card set-block ai-set-block">
+      <h3>AI 判分接口</h3>
+      <div class="ds" style="margin-bottom:12px">用于重点句翻译、字词复核和真题简答题。按高考标准分项给分：整体意思 + 重点字词。接口需兼容 OpenAI 的 <code>/chat/completions</code> 格式。</div>
+      <div class="ai-grid">
+        <div class="ai-field"><label>接口地址</label><input id="aiEndpoint" value="${esc(ai.endpoint)}" placeholder="https://api.deepseek.com/v1/chat/completions"></div>
+        <div class="ai-field"><label>模型名</label><input id="aiModel" value="${esc(ai.model)}" placeholder="deepseek-chat"></div>
+        <div class="ai-field ai-wide"><label>API Key（只保存在本机，不上传到别处）</label><input id="aiKey" type="password" value="${esc(ai.key)}" placeholder="sk-..."></div>
+        <div class="ai-field ai-wide"><label>快捷填入</label><div class="seg" id="aiPreset">
+          <button data-ai-preset="deepseek">DeepSeek</button>
+          <button data-ai-preset="openai">OpenAI</button>
+          <button data-ai-preset="ark">火山方舟</button>
+          <button data-ai-preset="custom">自定义</button>
+        </div></div>
+      </div>
+      <div class="ai-actions">
+        <label style="font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:6px"><input type="checkbox" id="aiEnabled" ${ai.enabled?'checked':''}> 启用 AI 判分</label>
+        <button class="btn primary small" id="aiSave">保存</button>
+        <button class="btn small" id="aiTest">测试连接</button>
+        <span class="ai-status" id="aiStatus">${aiReady() ? '已配置 · 可以判分' : '未配置 · 仍可自评'}</span>
+      </div>
+      <div class="ai-note">密钥只写在本机 localStorage；请求由桌面端主进程转发，不经过文迹服务器。判分有 API 费用，建议先用“测试连接”确认。模型返回只作参考，最终仍以教材和老师为准。</div>
+    </div>
+
+    <div class="card set-block">
+      <h3>进度数据</h3>
+      <div class="set-row">
+        <div class="lb">存放位置</div>
+        <div class="ds">本机应用数据（localStorage），在 D 盘程序旁的“数据”目录。雏形版先不接云。</div>
+      </div>
+      <div class="set-row">
+        <div class="lb">重置进度</div>
+        <button class="btn small" id="resetAll">清空全部学习记录</button>
+        <div class="ds">只清进度与错题，不动内容数据，也不清 AI 接口设置。清空前会让你再确认一次。</div>
+      </div>
+    </div>
+
+    <div class="set-note">文迹 · 古诗文五关　v0.4<br>内容依据统编版高中语文教材《选择性必修 下册》目录编排；译文与注释以教材及通行注本为准，会逐篇校订。</div>
+  </div>`;
+
+  $('#keyEnabled').onchange = (e) => {
+    S.settings.keys = S.settings.keys || {};
+    S.settings.keys.enabled = e.target.checked; save(); refreshKbdHints();
+  };
+  $('#keyHints').onchange = (e) => {
+    S.settings.keys = S.settings.keys || {};
+    S.settings.keys.hints = e.target.checked; save(); refreshKbdHints();
+  };
+  $$('#segFont button').forEach(b => b.addEventListener('click', () => {
+    S.settings.font = parseFloat(b.dataset.f); save(); applySettings();
+    $$('#segFont button').forEach(x => x.classList.toggle('on', x === b));
+  }));
+  $$('#segTheme button').forEach(b => b.addEventListener('click', () => {
+    S.settings.theme = b.dataset.t; save(); applySettings();
+    $$('#segTheme button').forEach(x => x.classList.toggle('on', x === b));
+  }));
+  $$('#segBook button').forEach(b => b.addEventListener('click', () => {
+    if(!b.dataset.b) return;
+    S.bookId = b.dataset.b; save(); go('#/book/' + b.dataset.b);
+  }));
+  $('#resetAll').onclick = () => {
+    if(!confirm('清空全部学习记录（进度、错题）？内容不会丢。')) return;
+    const settings = S.settings;
+    S = {bookId:S.bookId, prog:{}, wrong:[], settings, last:''};
+    save(); route();
+  };
+
+  const readAIForm = () => ({
+    enabled: $('#aiEnabled').checked,
+    endpoint: $('#aiEndpoint').value.trim(),
+    model: $('#aiModel').value.trim(),
+    key: $('#aiKey').value.trim()
+  });
+  const setStatus = (txt, cls) => {
+    const el = $('#aiStatus'); if(!el) return;
+    el.textContent = txt; el.className = 'ai-status ' + (cls || '');
+  };
+  const saveAIConfig = () => {
+    S.settings = S.settings || {};
+    S.settings.ai = readAIForm();
+    save();
+    setStatus(aiReady() ? '已配置 · 可以判分' : '已保存，但未启用或缺 Key', aiReady() ? 'ok' : 'bad');
+  };
+  $('#aiSave').onclick = () => { saveAIConfig(); toast('AI 设置已保存'); };
+  $$('#aiPreset button').forEach(b => b.onclick = () => {
+    const p = b.dataset.aiPreset;
+    if(p === 'deepseek'){ $('#aiEndpoint').value = 'https://api.deepseek.com/v1/chat/completions'; $('#aiModel').value = 'deepseek-chat'; }
+    if(p === 'openai'){ $('#aiEndpoint').value = 'https://api.openai.com/v1/chat/completions'; $('#aiModel').value = 'gpt-4o-mini'; }
+    if(p === 'ark'){ $('#aiEndpoint').value = 'https://ark.cn-beijing.volces.com/api/v3/chat/completions'; $('#aiModel').value = ''; }
+    if(p === 'custom'){ $('#aiEndpoint').value = ''; $('#aiModel').value = ''; }
+    $('#aiModel').focus();
+  });
+  $('#aiTest').onclick = async () => {
+    saveAIConfig();
+    if(!aiReady()){ setStatus('先勾选“启用”，并填接口、模型和 Key。', 'bad'); return; }
+    const btn = $('#aiTest'); btn.disabled = true; btn.textContent = '测试中…';
+    setStatus('正在连接…', '');
+    try{
+      const content = await callAI([{role:'user', content:'只回复两个字：可用'}], 0);
+      setStatus('连接成功：' + String(content).slice(0, 20), 'ok');
+    }catch(e){
+      setStatus('连接失败：' + (e.message || '未知错误'), 'bad');
+    }finally{
+      btn.disabled = false; btn.textContent = '测试连接';
+    }
+  };
+}
+
+/* ================= v0.5 全局快捷键引擎 ================= */
+const KEY_DEFAULT = {enabled:true, hints:true, main:' ', back:'Escape', fullscreen:'F11', help:'?'};
+function keyCfg(){
+  return Object.assign({}, KEY_DEFAULT, (S.settings && S.settings.keys) || {});
+}
+// 给当前视图的可操作元素编号打角标。返回 [{el, key, label}]。
+let kbdMap = [];
+function mainIntent(el){
+  const txt = (el.textContent || '').trim();
+  const title = (el.getAttribute('title') || '');
+  const s = txt + ' ' + title;
+  // 这些词出现即视为主操作（空格键触发），越靠前优先级越高
+  const pats = [/下一/, /继续/, /提交/, /开始/, /确定/, /确认/, /判分/, /再背/, /下一个/, /翻页/, /听写/, /完成/];
+  return pats.findIndex(r => r.test(s));
+}
+function refreshKbdHints(){
+  document.body.classList.toggle('hints-off', !keyCfg().enabled || !keyCfg().hints);
+  $$('[data-kbd]').forEach(el => el.removeAttribute('data-kbd'));
+  $$('[data-kbd-main]').forEach(el => el.removeAttribute('data-kbd-main'));
+  kbdMap = [];
+  if(!keyCfg().enabled) return;
+  const view = $('#view');
+  if(!view) return;
+  // 收集可见的可点击元素：显式 data-go 的、按钮、选项、关卡卡
+  const cands = $$('#view [data-go], #view button, #view .opt, #view .gate, #view .poem-row[data-go], #view [role=button]')
+    .filter(el => {
+      if(el.disabled || el.getAttribute('aria-disabled') === 'true') return false;
+      if(el.closest('.keytable')) return false;
+      // 排除小圆点导航（页码点、诵读点等），它们不该占数字角标
+      if(el.classList.contains('rdot') || el.matches('[data-up]') || el.matches('[data-ex]') || el.classList.contains('udot')) return false;
+      const r = el.getBoundingClientRect();
+      if(r.width < 34 || r.height < 22) return false;   // 太小的图标点不编号
+      return r.width > 0 && r.height > 0;
+    });
+  // 去重（一个元素可能同时被多个选择器命中）
+  const uniq = [];
+  cands.forEach(el => { if(uniq.indexOf(el) < 0) uniq.push(el); });
+  // 选主操作：优先"上色按钮"（.btn.primary / primary 类），即用户眼里的主要操作；
+  // 上色按钮有多个时取第一个可见的；没有上色按钮再退回关键词匹配。
+  let mainEl = null, mainRank = 999;
+  const colored = uniq.filter(el => el.classList.contains('primary') || el.classList.contains('btn-primary'));
+  if(colored.length){
+    mainEl = colored[0];
+  }else{
+    uniq.forEach(el => {
+      const r = mainIntent(el);
+      if(r >= 0 && r < mainRank){ mainRank = r; mainEl = el; }
+    });
+  }
+  // 编号：最多 9 个；主操作也占用一个数字，但额外可被空格触发
+  uniq.slice(0, 9).forEach((el, i) => {
+    el.setAttribute('data-kbd', String(i + 1));
+    kbdMap.push({el, key:String(i + 1)});
+  });
+  if(mainEl){
+    mainEl.setAttribute('data-kbd-main', '1');
+    kbdMap.push({el:mainEl, key:' '});
+  }
+}
+function fireEl(el){
+  if(!el) return;
+  el.scrollIntoView({block:'nearest', behavior:'smooth'});
+  el.click();
+}
+function isTyping(t){
+  if(!t) return false;
+  if(t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable) return true;
+  return false;
+}
+function onGlobalKey(e){
+  const cfg = keyCfg();
+  // 帮助键（? 或 /）
+  if((e.key === '?' || (e.key === '/' && e.shiftKey)) && !isTyping(e.target)){
+    e.preventDefault(); $('#keyHelp').classList.toggle('show'); return;
+  }
+  if(e.key === 'Escape'){
+    if($('#keyHelp').classList.contains('show')){ $('#keyHelp').classList.remove('show'); return; }
+    const tip = $('#wordTip'); if(tip && tip.classList.contains('on')){ tip.classList.remove('on'); return; }
+    const back = backTarget(); if(back && !isTyping(e.target)){ e.preventDefault(); go(back); }
+    return;
+  }
+  if(e.key === 'F11'){ e.preventDefault(); toggleFullscreen(); return; }
+  if(!cfg.enabled) return;
+  if(isTyping(e.target)) return;      // 打字时不劫持数字/空格
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  // 空格：主操作（连续按同一个键）
+  if(e.key === cfg.main || (cfg.main === ' ' && e.code === 'Space')){
+    const m = kbdMap.find(x => x.key === ' ');
+    if(m){ e.preventDefault(); fireEl(m.el); }
+    return;
+  }
+  // 数字 1-9：对应按钮
+  if(/^[1-9]$/.test(e.key)){
+    const m = kbdMap.find(x => x.key === e.key);
+    if(m){ e.preventDefault(); fireEl(m.el); }
+  }
+}
+document.addEventListener('keydown', onGlobalKey);
+
+// 路由变化后刷新角标（hashchange 里 route() 之后调用）
+const _origHash = window.onhashchange;
+window.addEventListener('hashchange', () => setTimeout(refreshKbdHints, 60));
+// 视图内容变化（如答题翻页）也刷新：用 MutationObserver 监听 #view
+let _kbdTimer = null;
+new MutationObserver(() => {
+  clearTimeout(_kbdTimer);
+  _kbdTimer = setTimeout(refreshKbdHints, 80);
+}).observe($('#view') || document.body, {childList:true, subtree:true});
+
+function toggleFullscreen(){
+  try{
+    if(window.wenjiWin && typeof window.wenjiWin.fullscreen === 'function'){
+      window.wenjiWin.fullscreen();
+    }else if(!document.fullscreenElement){
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    }else{
+      document.exitFullscreen && document.exitFullscreen();
+    }
+  }catch(e){ toast('全屏暂不可用'); }
+}
+
+/* ================= 启动 ================= */
+if(!location.hash || location.hash === '#') location.hash = '#/home';
+if('speechSynthesis' in window){
+  try{ window.speechSynthesis.getVoices(); }catch(e){}
+}
+route();
+setTimeout(refreshKbdHints, 80);
+$('#khClose').onclick = () => $('#keyHelp').classList.remove('show');
+$('#keyHelp').addEventListener('click', e => { if(e.target === $('#keyHelp')) $('#keyHelp').classList.remove('show'); });
+(function fillHelp(){
+  const cfg = keyCfg();
+  const rows = [
+    ['当前页按钮 1–9', '按对应数字键'],
+    ['连续下一步 / 继续', '空格（主操作键）'],
+    ['返回上一级', cfg.back],
+    ['全屏独占', cfg.fullscreen],
+    ['快捷键一览', cfg.help + ' 或 /'],
+    ['关闭浮层 / 提示', 'Esc']
+  ];
+  const g = $('#khGrid');
+  if(g) g.innerHTML = rows.map(r => `<div class="kh-item"><span>${r[0]}</span><kbd>${esc(r[1])}</kbd></div>`).join('');
+})();
+</script>
+</body>
+</html>
